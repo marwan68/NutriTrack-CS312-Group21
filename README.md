@@ -519,8 +519,3 @@ Use a test account and test data. Confirm each item on the Windows machine and S
 
 ---
 
-**Course:** CS312  
-**Group:** 21  
-**Project:** NutriTrack — Windows Forms & GDI+ with SQL Server database integration
-
-Before submission, pull the latest version of the group repository, rebuild the solution, and complete the relevant database and application tests on the target Windows computer.
