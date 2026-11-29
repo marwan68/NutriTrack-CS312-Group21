@@ -1,0 +1,7 @@
+# Private team roster and local build outputs
+TeamMembers.local.tsv
+**/TeamMembers.local.tsv
+[Bb]in/
+[Oo]bj/
+.vs/
+*.csproj.user
