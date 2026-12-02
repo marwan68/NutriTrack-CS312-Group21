@@ -86,6 +86,7 @@ namespace NutriTrack
                     using (Image loaded = Image.FromStream(stream))
                         picAvatar.Image = new Bitmap(loaded);
                 }
+                RefreshAccountSummary();
                 btnSaveChanges.Enabled = true;
             }
             catch (SqlException ex)
@@ -98,6 +99,15 @@ namespace NutriTrack
                 MessageBox.Show("Unable to load your profile:\n" + DatabaseErrors.DescribeUnexpected(ex), "Database Error",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void RefreshAccountSummary()
+        {
+            lblAccMember.Text = $"Member since: {TrackingData.CurrentUserCreatedAt?.ToString("MMM yyyy") ?? "—"}";
+            lblAccMeals.Text = $"Meals logged: {TrackingData.Meals.Count:N0}";
+            int streak = TrackingData.CurrentMealStreak;
+            lblAccStreak.Text = $"Current streak: {streak} {(streak == 1 ? "day" : "days")}";
+            lblAccPlan.Text = $"Plan: {TrackingData.GoalType}";
         }
 
         private void btnChangePhoto_Click(object sender, EventArgs e)
@@ -180,6 +190,7 @@ namespace NutriTrack
                 nudCalorieGoal.Value = Math.Clamp(TrackingData.CalorieGoal, nudCalorieGoal.Minimum, nudCalorieGoal.Maximum);
                 nudTargetWeight.Value = Math.Clamp(TrackingData.WeightGoal, nudTargetWeight.Minimum, nudTargetWeight.Maximum);
                 nudHeight.Value = Math.Clamp(TrackingData.Height, nudHeight.Minimum, nudHeight.Maximum);
+                RefreshAccountSummary();
                 MessageBox.Show("Your profile and goals have been saved to the database.", "Profile Saved",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
             }

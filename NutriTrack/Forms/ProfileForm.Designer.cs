@@ -443,7 +443,7 @@
             this.lblAccMember.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblAccMember.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(41)))), ((int)(((byte)(35)))));
             this.lblAccMember.Location = new System.Drawing.Point(18, 54);
-            this.lblAccMember.Text = "Member since: Sep 2026";
+            this.lblAccMember.Text = "Member since: —";
             this.lblAccMember.Name = "lblAccMember";
             this.lblAccMember.TabIndex = 19;
             // 
@@ -453,7 +453,7 @@
             this.lblAccMeals.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblAccMeals.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(41)))), ((int)(((byte)(35)))));
             this.lblAccMeals.Location = new System.Drawing.Point(18, 88);
-            this.lblAccMeals.Text = "Meals logged: 86";
+            this.lblAccMeals.Text = "Meals logged: —";
             this.lblAccMeals.Name = "lblAccMeals";
             this.lblAccMeals.TabIndex = 20;
             // 
@@ -463,7 +463,7 @@
             this.lblAccStreak.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblAccStreak.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(41)))), ((int)(((byte)(35)))));
             this.lblAccStreak.Location = new System.Drawing.Point(18, 122);
-            this.lblAccStreak.Text = "Current streak: 12 days";
+            this.lblAccStreak.Text = "Current streak: —";
             this.lblAccStreak.Name = "lblAccStreak";
             this.lblAccStreak.TabIndex = 21;
             // 
@@ -473,7 +473,7 @@
             this.lblAccPlan.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblAccPlan.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(41)))), ((int)(((byte)(35)))));
             this.lblAccPlan.Location = new System.Drawing.Point(18, 156);
-            this.lblAccPlan.Text = "Plan: Lose Weight";
+            this.lblAccPlan.Text = "Plan: —";
             this.lblAccPlan.Name = "lblAccPlan";
             this.lblAccPlan.TabIndex = 22;
             // 

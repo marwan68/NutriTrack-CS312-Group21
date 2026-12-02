@@ -270,7 +270,7 @@ namespace NutriTrack
                 const string profileQuery = @"
                     SELECT u.FullName, u.Email, u.Age, u.Gender, u.HeightCm, u.Photo,
                            g.CalorieGoal, g.ProteinGoalG, g.CarbsGoalG, g.FatGoalG,
-                           g.WaterGoalMl, g.TargetWeightKg, g.GoalType
+                           g.WaterGoalMl, g.TargetWeightKg, g.GoalType, u.CreatedAt
                     FROM dbo.Users AS u
                     LEFT JOIN dbo.UserGoals AS g ON g.UserID = u.UserID
                     WHERE u.UserID = @UserID;";
@@ -300,6 +300,7 @@ namespace NutriTrack
                         TrackingData.WaterGoalMl = reader.IsDBNull(10) ? 2500 : reader.GetInt32(10);
                         TrackingData.WeightGoal = reader.IsDBNull(11) ? 65m : reader.GetDecimal(11);
                         TrackingData.GoalType = reader.IsDBNull(12) ? "Lose Weight" : reader.GetString(12);
+                        TrackingData.CurrentUserCreatedAt = reader.IsDBNull(13) ? (DateTime?)null : reader.GetDateTime(13);
                     }
                 }
 

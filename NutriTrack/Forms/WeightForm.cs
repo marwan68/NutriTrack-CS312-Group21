@@ -10,6 +10,18 @@ namespace NutriTrack
         public WeightForm()
         {
             InitializeComponent();
+            AcceptButton = btnAddWeight;
+        }
+
+        // NumericUpDown can consume Enter itself; route it to the same validated save handler.
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == Keys.Enter && nudWeight.ContainsFocus && btnAddWeight.Enabled)
+            {
+                btnAddWeight.PerformClick();
+                return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
         }
 
         private void btnNavDashboard_Click(object sender, EventArgs e)

@@ -651,7 +651,7 @@
             this.lblSumWaterValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(41)))), ((int)(((byte)(35)))));
             this.lblSumWaterValue.Location = new System.Drawing.Point(200, 302);
             this.lblSumWaterValue.Size = new System.Drawing.Size(260, 22);
-            this.lblSumWaterValue.Text = "1.5 L / 2.5 L";
+            this.lblSumWaterValue.Text = "—";
             this.lblSumWaterValue.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             this.lblSumWaterValue.Name = "lblSumWaterValue";
             this.lblSumWaterValue.TabIndex = 36;

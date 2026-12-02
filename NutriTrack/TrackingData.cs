@@ -11,6 +11,7 @@ namespace NutriTrack
         internal static int CurrentUserID { get; set; }
         internal static string CurrentUserName { get; set; }
         internal static string CurrentUserEmail { get; set; }
+        internal static DateTime? CurrentUserCreatedAt { get; set; }
         internal static int? CurrentUserAge { get; set; }
         internal static string CurrentUserGender { get; set; }
         internal static byte[] CurrentUserPhoto { get; set; }
@@ -60,6 +61,27 @@ namespace NutriTrack
         internal static IEnumerable<Meal> Today =>
             Meals.Where(m => m.Date.Date == DateTime.Today);
 
+        // Consecutive calendar days with at least one meal. Yesterday can keep a
+        // streak alive until the user logs their first meal today.
+        internal static int CurrentMealStreak
+        {
+            get
+            {
+                DateTime today = DateTime.Today;
+                var dates = Meals.Select(m => m.Date.Date)
+                    .Where(date => date <= today).ToHashSet();
+                DateTime day = dates.Contains(today) ? today : today.AddDays(-1);
+                int streak = 0;
+                while (dates.Contains(day))
+                {
+                    streak++;
+                    if (day == DateTime.MinValue.Date) break;
+                    day = day.AddDays(-1);
+                }
+                return streak;
+            }
+        }
+
         internal static decimal Calories => Today.Sum(m => m.Calories);
         internal static decimal Protein => Today.Sum(m => m.Protein);
         internal static decimal Carbs => Today.Sum(m => m.Carbs);
@@ -104,6 +126,7 @@ namespace NutriTrack
             CurrentUserID = 0;
             CurrentUserName = null;
             CurrentUserEmail = null;
+            CurrentUserCreatedAt = null;
             CurrentUserAge = null;
             CurrentUserGender = null;
             CurrentUserPhoto = null;

@@ -83,6 +83,7 @@ namespace NutriTrack
             lblSumProteinValue.Text=$"{TrackingData.Protein:0.#} g / {TrackingData.ProteinGoal:0.#} g";
             lblSumCarbsValue.Text=$"{TrackingData.Carbs:0.#} g / {TrackingData.CarbsGoal:0.#} g";
             lblSumFatValue.Text=$"{TrackingData.Fat:0.#} g / {TrackingData.FatGoal:0.#} g";
+            lblSumWaterValue.Text = $"{TrackingData.WaterTodayMl / 1000m:0.###} L / {TrackingData.WaterGoalMl / 1000m:0.###} L";
             lblInsight.Text=$"You have reached {TrackingData.Percent}% of your daily calorie goal. {TrackingData.Remaining}.";
             var weights=TrackingData.WeightPeriod(30);
             lblWtStarting.Text=weights.Length==0?"Starting weight: —":$"Starting weight: {weights.First().Value:0.0} kg";
