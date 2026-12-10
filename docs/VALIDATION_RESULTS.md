@@ -47,7 +47,7 @@ All 23 report checks ran on the Windows CI runner; none were skipped.
 - No `bin`, `obj`, `.vs` or `.csproj.user` build/IDE artifacts are included.
 - The redundant nested client-only solution is excluded; use the root `NutriTrack.sln`.
 - The repository's portable SQL Server LocalDB default is retained. The uploaded archive's machine-specific `Server=MARAWAN` setting was not copied over. `NUTRITRACK_CONNECTION_STRING` remains the override.
-- The requested submission file and Debug team roster are present.
+- The private Debug roster and student-ID-bearing submission filename are intentionally excluded from the public repository by `.gitignore`; the course link file is created locally and submitted separately.
 
 ## What CI does not prove
 

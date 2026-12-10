@@ -88,7 +88,6 @@ NutriTrack-CS312-Group21/
 │   ├── Forms/                        # Login, dashboard, meals, reports, Nutrition Connect...
 │   ├── Properties/                   # Strongly typed resources
 │   ├── Resources/                    # Images and application icon
-│   └── TeamMembers.local.tsv         # Debug-only development roster
 ├── NutriTrack.Server/                # Windows Forms TCP review server
 ├── NutriTrack.Networking/             # Shared TCP protocol and implementation
 ├── NutriTrack.Networking.Tests/       # Real loopback TCP integration checks
@@ -262,7 +261,7 @@ The workflow builds Debug and Release and runs both automated suites on Windows 
 - Targeted messages are routed to a selected active connection; “private” describes recipient selection, **not cryptographic privacy**.
 - Do not expose the demo listener to untrusted networks. Use loopback and synthetic nutrition data for the course demonstration.
 - Review history and private messages are session-only. There is no offline delivery, persistence or read receipt.
-- The Debug-only Team Access roster is included in this public repository at the project owner's request. It contains university IDs; anyone with repository access can read them. It is not a secure login mechanism. Use ordinary accounts for Release demonstrations.
+- **Team Access (DEV)** is an optional Debug-only convenience feature. Its local roster file is intentionally excluded from this public repository. Without a locally created roster, use normal registration and password login; the standard account workflow does not depend on Team Access.
 - The Forgot Password screen is a placeholder; an email-based password reset service is not implemented.
 
 ## Documentation
@@ -282,15 +281,21 @@ The workflow builds Debug and Release and runs both automated suites on Windows 
 | [Database setup](NutriTrack/Database/Setup/README.txt) | SQL script instructions |
 | [Report export guide](NutriTrack/REPORT_EXPORT_GUIDE.md) | Report formats and export behavior |
 | [TCP protocol](NutriTrack.Networking/PROTOCOL.md) | Message framing and message kinds |
-| [Team Access (DEV)](NutriTrack/TEAM_DEVELOPMENT_LOGIN.md) | Debug-only development roster |
+| [Team Access (DEV)](NutriTrack/TEAM_DEVELOPMENT_LOGIN.md) | Optional Debug-only feature; requires a private local roster that is not included |
 
 ## Course submission
 
-The required repository-link text file for this student is included in the repository:
+The course requires a separate repository-link text file named using this format:
 
-`CS312_Group21_YourStudentID_Multithreading_Network.txt`
+`CS312_GroupNumber_StudentID_Multithreading_Network.txt`
 
-It contains the repository URL. Upload that `.txt` file individually to the course platform if required; the repository ZIP is not a replacement for the individual link-file submission.
+Create it locally with the included PowerShell script:
+
+```powershell
+.\\Create-SubmissionFile.ps1 -StudentId YOUR_STUDENT_ID -RepositoryUrl https://github.com/marwan68/NutriTrack-CS312-Group21
+```
+
+The generated file is intentionally ignored by Git because its filename contains a student identifier. Upload it separately to the course platform; do not add it to this public repository.
 
 ---
 

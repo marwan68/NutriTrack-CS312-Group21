@@ -56,7 +56,7 @@ The networking suite uses real loopback sockets and does not need SQL Server. Th
 
 - Confirm the complete repository is visible to the instructor.
 - Run the Windows/SQL manual checklist.
-- Submit the individual repository-link file `CS312_Group21_200039159_Multithreading_Network.txt` if this is your assigned student ID.
+- Create the required repository-link file locally with `Create-SubmissionFile.ps1`, then upload it separately to the course platform. Its student-ID-bearing filename is intentionally ignored by Git.
 - Do not upload `bin`, `obj`, IDE caches, database passwords or real health records.
 
-The team roster is included under `NutriTrack/TeamMembers.local.tsv` for the Debug-only development login. It contains university IDs and is visible to repository readers. It is not required for normal registration and password login.
+The optional Debug-only Team Access feature requires a private local `NutriTrack/TeamMembers.local.tsv` file. The roster is not included in this public repository. Normal registration and password login work without it.

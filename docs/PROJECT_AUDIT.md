@@ -23,8 +23,8 @@ The root `NutriTrack.sln` is the complete solution. The redundant nested solutio
 1. **SQL Server portability:** the uploaded ZIP contained a machine-specific `Server=MARAWAN` default, inconsistent with its own setup guide. The repository's existing `(localdb)\\MSSQLLocalDB` default was retained, and the environment-variable override is documented.
 2. **Nullable recipient lookup:** the first Windows CI run identified two nullable warnings in the recipient ComboBox lookup. The lookup now uses an `is ShareRecipient item` pattern before reading `Id`. The final Debug and Release builds both report zero warnings and zero errors.
 3. **Targeted-sharing test depth:** added a 200-message concurrent routing stress test with two senders, one intended recipient and an unrelated observer.
-4. **Documentation consistency:** the README, quick start, protocol guide, implementation explanation, requirements matrix, demo checklist, team-access guide and validation record now describe the client-to-client feature, the included roster, LocalDB setup and the actual repository/submission details.
-5. **Submission file:** added `CS312_Group21_200039159_Multithreading_Network.txt` and an explicit `.gitignore` exception so this required file remains trackable.
+4. **Documentation consistency:** the README, quick start, protocol guide, implementation explanation, requirements matrix, demo checklist, team-access guide and validation record describe the client-to-client feature, LocalDB setup and the course submission workflow.
+5. **Public repository privacy:** removed the tracked team roster and the student-ID-bearing submission filename from the public tree. Both are local-only; `.gitignore` excludes them. The course link file is generated locally and submitted separately.
 
 ## Verified automated results
 
@@ -45,7 +45,7 @@ The stress test forwards 200 messages concurrently from two senders to one recip
 - All 48 referenced resources exist.
 - Main README and documentation relative links resolve.
 - No `bin`, `obj`, `.vs` or `.csproj.user` artifacts are included.
-- The submission text file and the Debug roster are included.
+- The private Debug roster and student-ID-bearing submission filename are excluded by `.gitignore` and are not tracked.
 
 ## Known limitations
 
@@ -53,7 +53,7 @@ The stress test forwards 200 messages concurrently from two senders to one recip
 - Targeted messages are routed to one active connection; "private" does not mean encrypted or authenticated.
 - Both clients must be online. There is no offline queue, durable chat history or read receipt.
 - Review history is kept in server memory for the current session.
-- The Debug Team Access roster is included at the owner's request and contains university IDs visible to repository readers. It is not secure authentication.
+- Debug Team Access requires a private local roster that is intentionally not included in the public repository. Normal registration and password login work without it; the feature is not secure production authentication.
 - The Forgot Password screen is a placeholder; no email reset service is implemented.
 - CI does not exercise interactive Windows Forms behavior or a live SQL Server database.
 
