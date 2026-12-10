@@ -1,7 +1,12 @@
-Environment: Linux; .NET SDK 8.0.428; Windows-targeted apps compiled, not run.
-UTC time: 2026-12-07T22:37:42.168652+00:00
-Command: dotnet NutriTrack.Networking.Tests/bin/Release/net8.0/NutriTrack.Networking.Tests.dll
-Exit code: 0
+NutriTrack CS312 Group 21 — Windows CI evidence
+Workflow run: #4
+URL: https://github.com/marwan68/NutriTrack-CS312-Group21/actions/runs/48573183658
+Source commit: 5ff8f44b95d7e2fa2d5ed1c7f4714fec696fb448
+Runner: windows-latest
+SDK: .NET 8.0.x
+
+Command:
+dotnet run --project NutriTrack.Networking.Tests/NutriTrack.Networking.Tests.csproj --configuration Release --no-build
 
 PASS  Partial TCP reads, UTF-8 and consecutive framed messages
 PASS  Oversized, negative and zero frame lengths rejected before allocation
@@ -21,5 +26,9 @@ PASS  Stopping server cancels idle accept and incomplete client reads
 PASS  Cancellation before sending preserves an established connection
 PASS  Concurrent shutdown, remote EOF and sends release every connection
 PASS  Welcome precedes broadcasts while new clients connect
-
-18/18 network integration checks passed.
+PASS  Private bidirectional messages and summaries reach only the selected recipient
+PASS  Disconnected recipients and invalid private requests are rejected; sender stays connected
+PASS  Forwarded sender identity comes from the connection, not forged request fields
+PASS  Concurrent private-message load is delivered only to the intended recipient
+22/22 network integration checks passed.
+Exit code: 0

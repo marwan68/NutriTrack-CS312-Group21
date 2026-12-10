@@ -244,7 +244,17 @@ The networking suite uses real loopback sockets and covers framing, invalid inpu
 
 **Automated tests do not replace manual validation.** The Windows Forms screens, SQL Server installation, login, CRUD persistence and cross-computer firewall setup must be checked on a Windows machine. Use [Demo and tests](docs/DEMO_AND_TESTS.md) for the full checklist and [Validation results](docs/VALIDATION_RESULTS.md) for the latest observed CI evidence.
 
-The GitHub Actions workflow builds Debug and Release and runs both automated suites on Windows for each push and pull request.
+**Latest verified Windows run:** [GitHub Actions run #4](https://github.com/marwan68/NutriTrack-CS312-Group21/actions/runs/48573183658), source commit `5ff8f44`.
+
+| CI check | Result |
+|---|---|
+| Debug build — all five projects | Passed, 0 warnings, 0 errors |
+| Release build — all five projects | Passed, 0 warnings, 0 errors |
+| TCP integration checks | 22/22 passed |
+| Report export and Windows graphics checks | 23/23 passed, 0 skipped |
+| **Total automated checks** | **45 passed, 0 failed, 0 skipped** |
+
+The workflow builds Debug and Release and runs both automated suites on Windows for every push and pull request. Interactive Windows Forms and live SQL Server CRUD still require the manual checklist.
 
 ## Security and known limitations
 

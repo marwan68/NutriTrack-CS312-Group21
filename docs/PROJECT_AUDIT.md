@@ -2,56 +2,61 @@
 
 ## Scope
 
-This audit is based on the latest uploaded `NutriTrack-CS312-Group21` source archive and the repository tree. It reviews the five-project solution, project references, SQL configuration, resource inclusion, TCP protocol/client/server code, report-export implementation, tests, documentation and packaging.
+Reviewed the latest uploaded project archive and the published GitHub repository. The audit covers the five-project solution, project references, database configuration, resource inclusion, TCP protocol/client/server, report export code, integration tests, documentation and packaging.
 
-It is not a substitute for running the application against a real SQL Server database or manually exercising Windows Forms screens.
+The current revision was built and tested by [Windows GitHub Actions run #4](https://github.com/marwan68/NutriTrack-CS312-Group21/actions/runs/48573183658).
 
 ## Solution inventory
 
 | Project | Responsibility |
 |---|---|
-| `NutriTrack` | Main Windows Forms application, ADO.NET database layer, meal/water/weight tracking, analytics and reports |
-| `NutriTrack.Server` | Windows Forms interface for the TCP review server |
+| `NutriTrack` | Windows Forms application, ADO.NET database layer, meal/water/weight tracking, analytics and reports |
+| `NutriTrack.Server` | Windows Forms TCP review server |
 | `NutriTrack.Networking` | Shared .NET 8 TCP client/server, framing, validation and message models |
 | `NutriTrack.Networking.Tests` | Package-free real-socket integration executable |
 | `NutriTrack.Report.Tests` | Report export and Windows graphics test executable |
 
-The root `NutriTrack.sln` is the solution to open. The redundant nested `NutriTrack/NutriTrack.sln` and machine-specific `NutriTrack.csproj.user` file are not part of the final repository.
+The root `NutriTrack.sln` is the complete solution. The redundant nested solution and machine-specific `.csproj.user` file are excluded.
 
-## Code and configuration findings
+## Findings and fixes
 
-### Fixed during this revision
+1. **SQL Server portability:** the uploaded ZIP contained a machine-specific `Server=MARAWAN` default, inconsistent with its own setup guide. The repository's existing `(localdb)\\MSSQLLocalDB` default was retained, and the environment-variable override is documented.
+2. **Nullable recipient lookup:** the first Windows CI run identified two nullable warnings in the recipient ComboBox lookup. The lookup now uses an `is ShareRecipient item` pattern before reading `Id`. The final Debug and Release builds both report zero warnings and zero errors.
+3. **Targeted-sharing test depth:** added a 200-message concurrent routing stress test with two senders, one intended recipient and an unrelated observer.
+4. **Documentation consistency:** the README, quick start, protocol guide, implementation explanation, requirements matrix, demo checklist, team-access guide and validation record now describe the client-to-client feature, the included roster, LocalDB setup and the actual repository/submission details.
+5. **Submission file:** added `CS312_Group21_200039159_Multithreading_Network.txt` and an explicit `.gitignore` exception so this required file remains trackable.
 
-1. **Machine-specific SQL Server default:** the uploaded archive contained `Server=MARAWAN`, while the setup guide documented LocalDB. The application default has been aligned to `(localdb)\MSSQLLocalDB`; `NUTRITRACK_CONNECTION_STRING` remains the override for SQL Server Express or another instance.
-2. **Outdated documentation:** the guides now describe targeted client-to-client messages and nutrition-summary sharing, the included Debug roster, the root solution, the correct repository URL and the current submission filename.
-3. **Submission file ignore rule:** the repository ignores generated submission files generally but explicitly permits `CS312_Group21_200039159_Multithreading_Network.txt`.
-4. **Targeted-message test depth:** an additional stress test sends 200 messages concurrently from two senders to one selected recipient while an unrelated client observes. It checks delivery count, sender/recipient identity, acknowledgements and recipient isolation.
+## Verified automated results
 
-### Reviewed behavior
+| Test | Result |
+|---|---|
+| Debug build — five projects | Passed, 0 warnings, 0 errors |
+| Release build — five projects | Passed, 0 warnings, 0 errors |
+| TCP integration checks | 22/22 passed |
+| Report export and Windows graphics checks | 23/23 passed, 0 skipped |
+| **Total** | **45 passed, 0 failed, 0 skipped** |
 
-- Message framing uses a four-byte big-endian length and bounded UTF-8 JSON payloads.
-- The server keeps independent client sessions and serializes writes per connection.
-- The server rejects stale recipients and derives sender identity from the accepted connection rather than the message's claimed sender fields.
-- Report work uses asynchronous I/O, worker-pool processing, progress and cooperative cancellation.
-- Report exports use temporary files so cancellation does not leave partial output replacing the target.
-- The TCP display name is a client-supplied alias, not a verified database identity.
+The stress test forwards 200 messages concurrently from two senders to one recipient. The unrelated observer receives no targeted messages.
 
-## Automated verification
+## Static checks
 
-The updated GitHub Actions workflow builds all five projects in Debug and Release, then runs the networking and report test executables on Windows. The current revision's results are recorded in `docs/VALIDATION_RESULTS.md` only after that workflow completes.
-
-This environment does not include the .NET SDK or Windows Forms runtime, so no local build or GUI execution is claimed.
+- All five solution project references resolve.
+- All eight `.csproj`, `.resx` and `.props` XML files parse.
+- All 48 referenced resources exist.
+- Main README and documentation relative links resolve.
+- No `bin`, `obj`, `.vs` or `.csproj.user` artifacts are included.
+- The submission text file and the Debug roster are included.
 
 ## Known limitations
 
 - The TCP protocol has no TLS encryption or authenticated network identity.
-- Targeted delivery is not secure private messaging; both clients must be online.
-- There is no offline queue, durable chat history or read receipt.
-- The review server keeps its session state in memory.
-- The Debug Team Access roster is included at the owner's request and contains university IDs. It is public in this repository and is not secure authentication.
-- The Forgot Password screen is a placeholder; no email reset flow is implemented.
-- CI does not connect to a student's local SQL Server or test interactive UI behavior.
+- Targeted messages are routed to one active connection; "private" does not mean encrypted or authenticated.
+- Both clients must be online. There is no offline queue, durable chat history or read receipt.
+- Review history is kept in server memory for the current session.
+- The Debug Team Access roster is included at the owner's request and contains university IDs visible to repository readers. It is not secure authentication.
+- The Forgot Password screen is a placeholder; no email reset service is implemented.
+- CI does not exercise interactive Windows Forms behavior or a live SQL Server database.
 
 ## Required manual acceptance
 
-Run the steps in `docs/DEMO_AND_TESTS.md` on Windows. In particular, verify database setup, normal account login, per-user CRUD persistence, all report formats, targeted sharing between two accounts, observer isolation, disconnect/reconnect, and the reviewer feedback/broadcast workflow.
+Run `docs/DEMO_AND_TESTS.md` on Windows. Verify database creation, registration/login, user-scoped CRUD persistence, dashboard/analytics, report exports and cancellation, two-way client sharing, observer isolation, disconnect/reconnect, reviewer feedback and broadcasts.

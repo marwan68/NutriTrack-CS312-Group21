@@ -55,3 +55,8 @@ The test suite does not require SQL Server or a Windows Forms session.
 - The server routes by a temporary connection GUID. The display name is supplied during the TCP handshake and is **not authenticated** against the NutriTrack database.
 - TCP traffic is not encrypted with TLS. Do not use real personal health data or expose the demo listener to untrusted networks.
 - Use loopback for the course demonstration. A trusted private LAN may be used only when all participants understand the limitations and use synthetic data.
+
+
+## Verified automated result
+
+The targeted-sharing scenarios and 200-message load check passed in [Windows CI run #4](https://github.com/marwan68/NutriTrack-CS312-Group21/actions/runs/48573183658) for commit `5ff8f44`. The complete networking suite passed 22/22 checks. Manual UI interaction and real account/database behavior still require the Windows checklist above.

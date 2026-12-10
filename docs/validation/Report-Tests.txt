@@ -1,23 +1,14 @@
-Environment: Linux; .NET SDK 8.0.428; Windows-targeted apps compiled, not run.
-UTC time: 2026-12-07T22:37:44.146519+00:00
-Command: dotnet NutriTrack.Report.Tests/bin/Release/net8.0/NutriTrack.Report.Tests.dll
-Exit code: 0
+NutriTrack CS312 Group 21 — Windows CI evidence
+Workflow run: #4
+URL: https://github.com/marwan68/NutriTrack-CS312-Group21/actions/runs/48573183658
+Source commit: 5ff8f44b95d7e2fa2d5ed1c7f4714fec696fb448
+Runner: windows-latest
+SDK: .NET 8.0.x
 
-PASS: CSV contains the header and every meal record.
-PASS: CSV prevents user-entered formulas from being interpreted as spreadsheet formulas.
-PASS: CSV preserves quoted commas, quotation marks and UTF-8 names.
-PASS: Export progress is monotonic and reaches 100 after committing the output.
-PASS: Cancelling a running CSV export preserves an existing destination.
-PASS: Cancellation removes partially written temporary files.
-PASS: The same report can be exported successfully after cancellation.
-PASS: An operation cancelled before starting creates no destination.
-PASS: XLSX contains all six report worksheets while another export runs independently.
-PASS: XLSX includes every meal row and its header.
-PASS: XLSX stores formula-like food names as literal text.
-PASS: Cancellation during XLSX serialization preserves the previous destination.
-PASS: Cancelled ZIP/XML output is disposed and removed.
-PASS: Preparing a large immutable report snapshot supports cooperative cancellation.
-PASS: File errors propagate to the caller without leaving a completed-looking destination.
-PASS: A cancellation arriving after the final file commit does not falsely report that the saved file was cancelled.
-SKIP: 7 Windows GDI checks (PDF, HTML, PNG and PDF cancellation); this OS cannot execute Windows GDI rendering.
-REPORT TESTS PASSED: 16; SKIPPED: 7
+Command:
+dotnet run --project NutriTrack.Report.Tests/NutriTrack.Report.Tests.csproj --configuration Release --no-build
+
+Observed result:
+REPORT TESTS PASSED: 23; SKIPPED: 0
+All Windows graphics checks ran on the Windows CI runner.
+Exit code: 0

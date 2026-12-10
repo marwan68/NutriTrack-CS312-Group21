@@ -1,70 +1,62 @@
 # Validation results
 
-## Current revision
+## Current verified revision
 
-The current revision adds server-relayed client-to-client text and nutrition-summary sharing, updates the SQL Server default to LocalDB, and adds a concurrent targeted-message stress check. The new Windows CI run is triggered by the commit that publishes these changes.
+**Windows GitHub Actions: PASSED**
 
-**Do not treat the earlier CI result as validation of the new client-to-client code.** The earlier run tested the preceding source revision only.
+[GitHub Actions run #4](https://github.com/marwan68/NutriTrack-CS312-Group21/actions/runs/48573183658) verified source commit [`5ff8f44`](https://github.com/marwan68/NutriTrack-CS312-Group21/commit/5ff8f44b95d7e2fa2d5ed1c7f4714fec696fb448).
 
-| Check | Current revision status | What it covers |
+| Check | Result | Scope |
 |---|---|---|
-| Debug build — all five projects | Pending Windows CI | Debug-only roster code and all project references |
-| Release build — all five projects | Pending Windows CI | Release compilation of client, server, library and test executables |
-| TCP integration suite — 22 checks | Pending Windows CI | Framing, concurrent clients, lifecycle, review workflow and targeted sharing |
-| Report export suite — 23 checks | Pending Windows CI | CSV/XLSX, progress, cancellation, temporary files and Windows graphics |
-| Interactive Windows Forms | Manual check required | Visual layout, UI responsiveness, login and navigation |
-| Live SQL Server / CRUD | Manual check required | Database setup, account login, persistence, transactions and query behavior |
-| Cross-computer networking | Manual check required | Firewall, LAN binding and address configuration |
+| Restore | Passed | Complete five-project solution |
+| Debug build | **Passed — 0 warnings, 0 errors** | All five projects, including Debug-only team access |
+| Release build | **Passed — 0 warnings, 0 errors** | All five projects |
+| TCP integration suite | **22/22 passed** | Real loopback sockets, framing, lifecycle, multi-client and targeted sharing |
+| Report export suite | **23 passed, 0 skipped** | Export, progress, cancellation and Windows graphics |
+| Total automated checks | **45 passed, 0 failed, 0 skipped** | Two test executables |
+| Interactive Windows Forms | Manual verification required | Layout, navigation, UI responsiveness and user workflows |
+| Live SQL Server CRUD | Manual verification required | Local database setup, login, persistence and transaction behavior |
+| Cross-computer networking | Manual verification required | Firewall and LAN configuration |
 
-This editing environment does not have the .NET SDK, SQL Server or Windows Forms runtime installed. The current source must therefore be compiled and executed by the Windows GitHub Actions runner before a pass result is recorded.
+The first run of the new source revision exposed two nullable-reference warnings in the recipient-list selection loop. The loop was changed to use a type pattern before dereferencing the item. The final run above rebuilt both configurations with zero compiler warnings and zero errors.
 
-## Earlier baseline result (not the current feature revision)
+## Networking test coverage
 
-[Earlier Windows CI run #48490626709](https://github.com/marwan68/NutriTrack-CS312-Group21/actions/runs/48490626709) verified source commit `704373dab23aa8c1db3910812ad030ca79a10e74`, before the client-to-client sharing update. It reported:
+The 22 real-socket checks cover:
 
-- Release build: 0 warnings and 0 errors.
-- Networking integration checks: 18/18 passed.
-- Report and Windows graphics checks: 23 passed, 0 skipped.
-
-Those results are retained as historical baseline evidence only. The updated suite contains additional private-sharing and load tests; its outcome will be recorded after the new workflow completes.
-
-## Current automated test design
-
-### Networking
-
-The current suite contains 22 package-free integration checks using real loopback TCP sockets. It covers:
-
-- Partial reads, combined frames, UTF-8, invalid lengths, malformed JSON and unsupported protocol versions.
-- Two simultaneous clients exchanging 60 report summaries while feedback and broadcasts are sent.
+- Partial TCP reads, consecutive frames, Unicode, invalid UTF-8, invalid lengths, truncated frames, malformed JSON and unsupported protocol versions.
+- Two clients sending 60 report summaries while individual feedback and broadcasts are exchanged.
 - Disconnect isolation, malformed-client isolation, occupied ports and unavailable servers.
 - Handshake/connect cancellation, abrupt disconnects, graceful shutdown and same-port restart.
-- 100 shutdown/send/EOF race iterations and 50 handshakes during broadcasts.
-- Bidirectional targeted text and summary sharing, recipient isolation, stale/offline recipients, sender identity validation and invalid summaries.
-- A targeted-message stress check: two senders concurrently submit 200 messages to one recipient while an unrelated observer remains connected.
+- 100 shutdown/send/EOF race iterations and 50 new handshakes during broadcasts.
+- Bidirectional targeted text and nutrition-summary sharing, selected-recipient isolation, stale/offline recipient handling, self-send rejection and forged-sender-field rejection.
+- A targeted-message load check in which two senders submit 200 messages concurrently to one recipient while an unrelated fourth client observes. All 200 deliveries and acknowledgements passed, and the observer received none.
 
-### Reports
+## Report test coverage
 
-The report test executable uses 20,000 deterministic invented in-memory records. It checks complete CSV/XLSX output, Unicode and quoting, spreadsheet formula-injection protection, monotonic progress, cancellation before/during export, temporary-file cleanup, preservation of an existing destination, independent concurrent exports, and Windows graphics formats.
+The 23 report checks use deterministic invented in-memory records, including a 20,000-row fixture. They cover CSV/XLSX output, Unicode and quoting, spreadsheet formula-injection protection, progress reporting, cancellation before/during work, temporary-file cleanup, preservation of an existing destination, independent concurrent exports, file errors, and PDF/HTML/PNG graphics behavior.
 
-The Windows CI runner is required for the PDF/HTML/PNG graphics checks. Passing report tests does not prove that the full Windows Forms application or a live SQL Server database works on a particular student's machine.
+All 23 report checks ran on the Windows CI runner; none were skipped.
 
-## Manual acceptance checklist
+## Static source and packaging review
 
-Use `docs/DEMO_AND_TESTS.md` to verify:
-- Database creation and schema verification.
-- Register/login and user-specific meal, water, weight and goal CRUD.
-- Dashboard, Analytics and Reports against known saved values.
-- Report export formats and interactive cancellation.
-- Review server feedback/broadcast and two-way client-to-client sharing.
-- Disconnect, reconnect, stale recipient and three-client isolation behavior.
+- The root solution contains all five project references; all referenced project files are present.
+- Project, resource and props XML files parse successfully.
+- All 48 referenced resource files are present.
+- Relative Markdown links in the main guides resolve to repository files.
+- No `bin`, `obj`, `.vs` or `.csproj.user` build/IDE artifacts are included.
+- The redundant nested client-only solution is excluded; use the root `NutriTrack.sln`.
+- The repository's portable SQL Server LocalDB default is retained. The uploaded archive's machine-specific `Server=MARAWAN` setting was not copied over. `NUTRITRACK_CONNECTION_STRING` remains the override.
+- The requested submission file and Debug team roster are present.
 
-## Configuration and repository audit
+## What CI does not prove
 
-- The application default is SQL Server LocalDB (`(localdb)\MSSQLLocalDB`).
-- Other SQL Server instances are configured through `NUTRITRACK_CONNECTION_STRING`.
-- The root `NutriTrack.sln` contains all five projects.
-- Visual Studio `.csproj.user` files and the redundant nested solution are excluded.
-- The existing Debug team roster remains included by the owner's request; it contains university IDs and is visible to repository readers.
-- The course submission link file is included at the repository root.
+The workflow compiles all projects and runs both automated test executables, but it does not launch the interactive application against a student's SQL Server instance. Run `docs/DEMO_AND_TESTS.md` on Windows to validate database setup, registration/login, user-scoped CRUD, charts, report screens, and the complete networking demonstration.
 
-See `docs/PROJECT_AUDIT.md` for the review scope and known limitations.
+## Raw CI evidence
+
+- `validation/Debug-Build.txt`
+- `validation/Release-Build.txt`
+- `validation/Networking-Tests.txt`
+- `validation/Report-Tests.txt`
+
