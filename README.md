@@ -14,7 +14,7 @@ A C# Windows desktop nutrition tracker with SQL Server persistence, background r
 ![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-CC2927)
 ![TCP](https://img.shields.io/badge/Networking-TCP%20%2F%20JSON-16803C)
 
-**CS312 · Group 21 · Multithreading & Networking**
+**Modern Development Tools · CS312 · Team 21**
 
 [Getting started](#getting-started) · [Features](#features) · [Architecture](#architecture) · [Testing](#testing-and-validation) · [Documentation](#documentation)
 
@@ -97,7 +97,7 @@ NutriTrack-CS312-Group21/
 ├── .github/workflows/build.yml        # Windows Debug/Release CI
 ├── Start-Demo.ps1
 ├── Create-SubmissionFile.ps1
-└── CS312_Group21_200039159_Multithreading_Network.txt
+└── docs/TEAM_21_NutriTrack_Documentation.pdf
 ```
 
 ## Getting started
@@ -267,6 +267,8 @@ The workflow builds Debug and Release and runs both automated suites on Windows 
 
 ## Documentation
 
+**[Download the final Team 21 project documentation (PDF)](docs/TEAM_21_NutriTrack_Documentation.pdf)** — complete application overview, real redacted screenshots, events, visualization, database design, networking, multithreading and validation.
+
 | Document | Purpose |
 |---|---|
 | [Start here](START_HERE.md) | Quick setup and first run |
@@ -286,7 +288,7 @@ The workflow builds Debug and Release and runs both automated suites on Windows 
 
 The required repository-link text file for this student is included in the repository:
 
-`CS312_Group21_200039159_Multithreading_Network.txt`
+`CS312_Group21_YourStudentID_Multithreading_Network.txt`
 
 It contains the repository URL. Upload that `.txt` file individually to the course platform if required; the repository ZIP is not a replacement for the individual link-file submission.
 
