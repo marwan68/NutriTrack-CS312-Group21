@@ -244,7 +244,7 @@ The networking suite uses real loopback sockets and covers framing, invalid inpu
 
 **Automated tests do not replace manual validation.** The Windows Forms screens, SQL Server installation, login, CRUD persistence and cross-computer firewall setup must be checked on a Windows machine. Use [Demo and tests](docs/DEMO_AND_TESTS.md) for the full checklist and [Validation results](docs/VALIDATION_RESULTS.md) for the latest observed CI evidence.
 
-**Latest verified Windows run:** [GitHub Actions run #4](https://github.com/marwan68/NutriTrack-CS312-Group21/actions/runs/48573183658), source commit `5ff8f44`.
+**Source-code validation:** [GitHub Actions run #4](https://github.com/marwan68/NutriTrack-CS312-Group21/actions/runs/48573183658), source commit `5ff8f44`. The final documentation commit was also rebuilt and retested successfully in [run #5](https://github.com/marwan68/NutriTrack-CS312-Group21/actions/runs/48574036843) on repository commit `962e81b`; no application source changed between those runs.
 
 | CI check | Result |
 |---|---|

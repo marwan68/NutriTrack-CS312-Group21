@@ -4,7 +4,7 @@
 
 Reviewed the latest uploaded project archive and the published GitHub repository. The audit covers the five-project solution, project references, database configuration, resource inclusion, TCP protocol/client/server, report export code, integration tests, documentation and packaging.
 
-The current revision was built and tested by [Windows GitHub Actions run #4](https://github.com/marwan68/NutriTrack-CS312-Group21/actions/runs/48573183658).
+The application source was built and tested by [Windows GitHub Actions run #4](https://github.com/marwan68/NutriTrack-CS312-Group21/actions/runs/48573183658). The final documentation commit was also rebuilt and retested successfully by [run #5](https://github.com/marwan68/NutriTrack-CS312-Group21/actions/runs/48574036843); the application source was unchanged.
 
 ## Solution inventory
 

@@ -18,7 +18,7 @@
 | Live SQL Server CRUD | Manual verification required | Local database setup, login, persistence and transaction behavior |
 | Cross-computer networking | Manual verification required | Firewall and LAN configuration |
 
-The first run of the new source revision exposed two nullable-reference warnings in the recipient-list selection loop. The loop was changed to use a type pattern before dereferencing the item. The final run above rebuilt both configurations with zero compiler warnings and zero errors.
+The first run of the new source revision exposed two nullable-reference warnings in the recipient-list selection loop. The loop was changed to use a type pattern before dereferencing the item. Run #4 rebuilt both configurations with zero compiler warnings and zero errors. After the documentation/evidence update, the final repository-head commit was rebuilt and retested in [Windows CI run #5](https://github.com/marwan68/NutriTrack-CS312-Group21/actions/runs/48574036843); it also completed successfully. No application source changed between runs #4 and #5.
 
 ## Networking test coverage
 
