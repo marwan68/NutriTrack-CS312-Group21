@@ -1,0 +1,27 @@
+name: Build and integration tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore solution
+        run: dotnet restore NutriTrack.sln
+      - name: Build Release
+        run: dotnet build NutriTrack.sln --configuration Release --no-restore
+      - name: Run real TCP integration tests
+        run: dotnet run --project NutriTrack.Networking.Tests/NutriTrack.Networking.Tests.csproj --configuration Release --no-build
+      - name: Run export and Windows graphics tests
+        run: dotnet run --project NutriTrack.Report.Tests/NutriTrack.Report.Tests.csproj --configuration Release --no-build

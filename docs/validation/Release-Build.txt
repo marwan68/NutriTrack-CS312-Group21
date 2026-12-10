@@ -1,0 +1,18 @@
+Environment: Linux; .NET SDK 8.0.428; Windows-targeted apps compiled, not run.
+UTC time: 2026-12-07T22:37:35.245899+00:00
+Command: dotnet build NutriTrack.sln -c Release --nologo -m:1 -v:minimal
+Exit code: 0
+
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  NutriTrack.Networking -> <project>/NutriTrack.Networking/bin/Release/net8.0/NutriTrack.Networking.dll
+  NutriTrack -> <project>/NutriTrack/bin/Release/net8.0-windows/NutriTrack.dll
+  NutriTrack.Server -> <project>/NutriTrack.Server/bin/Release/net8.0-windows/NutriTrack.Server.dll
+  NutriTrack.Networking.Tests -> <project>/NutriTrack.Networking.Tests/bin/Release/net8.0/NutriTrack.Networking.Tests.dll
+  NutriTrack.Report.Tests -> <project>/NutriTrack.Report.Tests/bin/Release/net8.0/NutriTrack.Report.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.82

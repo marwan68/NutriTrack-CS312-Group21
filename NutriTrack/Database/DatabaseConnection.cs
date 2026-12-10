@@ -5,15 +5,18 @@ namespace NutriTrack
 {
     public static class DatabaseConnection
     {
-        private static readonly string connectionString =
-            @"Server=marawan;
-              Database=NutriTrackDB;
-              Integrated Security=True;
-              TrustServerCertificate=True;";
+        // Keep machine-specific settings outside source control. Visual Studio
+        // installs LocalDB with the SQL Server Express LocalDB component.
+        // Override this for an existing SQL Server / named instance / database.
+        public const string ConnectionStringEnvironmentVariable = "NUTRITRACK_CONNECTION_STRING";
+        private const string DefaultConnectionString =
+            @"Server=(localdb)\MSSQLLocalDB;Database=NutriTrackDB;Integrated Security=True;TrustServerCertificate=True;Connect Timeout=10;";
 
         public static SqlConnection GetConnection()
         {
-            return new SqlConnection(connectionString);
+            string configured = Environment.GetEnvironmentVariable(ConnectionStringEnvironmentVariable);
+            return new SqlConnection(string.IsNullOrWhiteSpace(configured)
+                ? DefaultConnectionString : configured);
         }
 
         // Used to verify ADO.NET connectivity without adding a test button to the UI.

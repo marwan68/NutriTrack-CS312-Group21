@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- Cross-compilation is useful for CI. Windows is still required to run the GUIs. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>

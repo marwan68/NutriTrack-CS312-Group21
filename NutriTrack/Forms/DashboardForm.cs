@@ -12,6 +12,38 @@ namespace NutriTrack
         public DashboardForm()
         {
             InitializeComponent();
+            AddNutritionConnectButton();
+        }
+
+        private void AddNutritionConnectButton()
+        {
+            // The networking client is part of the signed-in nutrition workflow.
+            // Its modal window owns its connection until Disconnect / Close.
+            var connect = new Button
+            {
+                Name = "btnNutritionConnect",
+                Text = "Nutrition Connect",
+                Location = new Point(470, 26),
+                Size = new Size(192, 36),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                BackColor = Color.FromArgb(52, 100, 70),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                Cursor = Cursors.Hand,
+                AccessibleDescription = "Send a saved nutrition report to the review server and receive feedback."
+            };
+            connect.FlatAppearance.BorderSize = 0;
+            connect.Click += (sender, args) =>
+            {
+                using var dialog = new NutritionConnectForm();
+                dialog.ShowDialog(this);
+            };
+            pnlContent.Controls.Add(connect);
+            connect.BringToFront();
+            lblWelcome.AutoSize = false;
+            lblWelcome.AutoEllipsis = true;
+            lblWelcome.Width = 430;
         }
 
         // ==========================================

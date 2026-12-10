@@ -1,0 +1,25 @@
+Environment: Linux; .NET SDK 8.0.428; Windows-targeted apps compiled, not run.
+UTC time: 2026-12-07T22:37:42.168652+00:00
+Command: dotnet NutriTrack.Networking.Tests/bin/Release/net8.0/NutriTrack.Networking.Tests.dll
+Exit code: 0
+
+PASS  Partial TCP reads, UTF-8 and consecutive framed messages
+PASS  Oversized, negative and zero frame lengths rejected before allocation
+PASS  Truncated frames and clean remote EOF distinguished
+PASS  Malformed JSON, unsupported version and invalid UTF-8 rejected
+PASS  Two clients, 60 reports, concurrent feedback/broadcasts and write serialization
+PASS  Disconnect one client; other client remains usable
+PASS  Server shutdown, same-port restart and client reconnection
+PASS  Input validation and occupied port failure leave recoverable state
+PASS  Unavailable server fails without leaving client connected
+PASS  Cancel pending handshake, then reconnect successfully
+PASS  Disconnect cancels a connection still awaiting its handshake
+PASS  Invalid report gets a reply; next valid report still succeeds
+PASS  Malformed client frame isolated from another healthy client
+PASS  Abrupt client and server disconnects detected
+PASS  Stopping server cancels idle accept and incomplete client reads
+PASS  Cancellation before sending preserves an established connection
+PASS  Concurrent shutdown, remote EOF and sends release every connection
+PASS  Welcome precedes broadcasts while new clients connect
+
+18/18 network integration checks passed.

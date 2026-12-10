@@ -4,9 +4,9 @@ This update keeps the existing Windows Forms screens, Designer files, resources,
 
 ## Connection
 
-`Database/DatabaseConnection.cs` uses the existing local configuration:
+`Database/DatabaseConnection.cs` uses this portable default configuration (override with NUTRITRACK_CONNECTION_STRING):
 
-- Server: `marawan`
+- Server: `(localdb)\MSSQLLocalDB`
 - Database: `NutriTrackDB`
 - Authentication: Windows Integrated Security
 

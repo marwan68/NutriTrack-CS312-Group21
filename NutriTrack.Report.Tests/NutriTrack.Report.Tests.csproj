@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- CSV/XLSX tests run on any OS; GDI exports are tested manually on Windows. -->
+    <PackageReference Include="System.Drawing.Common" Version="8.0.0" />
+    <Compile Include="../NutriTrack/ReportExport.cs" Link="Production/ReportExport.cs" />
+    <Compile Include="../NutriTrack/ReportTrend.cs" Link="Production/ReportTrend.cs" />
+    <Compile Include="../NutriTrack/ReportProgress.cs" Link="Production/ReportProgress.cs" />
+  </ItemGroup>
+</Project>

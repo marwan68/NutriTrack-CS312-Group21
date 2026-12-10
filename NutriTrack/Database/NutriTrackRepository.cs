@@ -1,8 +1,10 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
 
 namespace NutriTrack
@@ -131,22 +133,7 @@ namespace NutriTrack
             }
         }
 
-        /// <summary>
-        /// Point 15: builds a report directly from the signed-in user's stored SQL Server data.
-        /// The DataSet contains summary metrics, daily calorie totals, meal-type distribution,
-        /// weight summary, water summary and detailed meal, weight and water records.
-        /// </summary>
-        internal static DataSet GetReportData(int days, DateTime? endDate = null)
-        {
-            if (days != 7 && days != 30 && days != 90)
-                throw new ArgumentOutOfRangeException(nameof(days), "Report period must be 7, 30 or 90 days.");
-
-            int userID = RequireUserID();
-            DateTime reportEnd = (endDate ?? DateTime.Today).Date;
-            DateTime fromDate = reportEnd.AddDays(1 - days);
-            DateTime toDateExclusive = reportEnd.AddDays(1);
-
-            const string sql = @"
+        private const string ReportSql = @"
                 SET NOCOUNT ON;
                 DECLARE @CalorieGoal INT = COALESCE(
                     (SELECT CalorieGoal FROM dbo.UserGoals WHERE UserID = @UserID), 2000);
@@ -233,6 +220,23 @@ namespace NutriTrack
                 WHERE UserID = @UserID AND LoggedAt >= @FromDate AND LoggedAt < @ToDateExclusive
                 GROUP BY CAST(LoggedAt AS DATE) ORDER BY LogDate;";
 
+
+        /// <summary>
+        /// Point 15: builds a report directly from the signed-in user's stored SQL Server data.
+        /// The DataSet contains summary metrics, daily calorie totals, meal-type distribution,
+        /// weight summary, water summary and detailed meal, weight and water records.
+        /// </summary>
+        internal static DataSet GetReportData(int days, DateTime? endDate = null)
+        {
+            if (days != 7 && days != 30 && days != 90)
+                throw new ArgumentOutOfRangeException(nameof(days), "Report period must be 7, 30 or 90 days.");
+
+            int userID = RequireUserID();
+            DateTime reportEnd = (endDate ?? DateTime.Today).Date;
+            DateTime fromDate = reportEnd.AddDays(1 - days);
+            DateTime toDateExclusive = reportEnd.AddDays(1);
+
+            const string sql = ReportSql;
             var dataSet = new DataSet("NutriTrackReport");
             using (SqlConnection connection = DatabaseConnection.GetConnection())
             using (SqlCommand command = new SqlCommand(sql, connection))
@@ -256,6 +260,83 @@ namespace NutriTrack
             }
 
             return dataSet;
+        }
+
+        /// <summary>
+        /// Reads the same eight report tables without blocking the Windows Forms thread.
+        /// The caller captures userId before awaiting: this method never touches session caches.
+        /// A serializable read transaction keeps totals and detail rows from changing between
+        /// result sets. Cancellation aborts SQL I/O and disposing the transaction rolls it back.
+        /// </summary>
+        internal static async Task<DataSet> GetReportDataAsync(int userId, int days,
+            DateTime endDate, CancellationToken cancellationToken,
+            IProgress<ReportProgress> progress = null)
+        {
+            if (userId <= 0)
+                throw new InvalidOperationException("Sign in before loading a nutrition report.");
+            if (days != 7 && days != 30 && days != 90)
+                throw new ArgumentOutOfRangeException(nameof(days), "Report period must be 7, 30 or 90 days.");
+
+            string[] tableNames = { "Summary", "DailyCalories", "MealTypeDistribution", "WeightSummary",
+                "WaterSummary", "MealDetails", "WeightDetails", "WaterDaily" };
+            DateTime reportEnd = endDate.Date;
+            var dataSet = new DataSet("NutriTrackReport");
+            try
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                progress?.Report(new ReportProgress(null, "Opening the report database..."));
+                using SqlConnection connection = DatabaseConnection.GetConnection();
+                await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+                using SqlTransaction transaction = (SqlTransaction)await connection
+                    .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken).ConfigureAwait(false);
+                using SqlCommand command = new SqlCommand(ReportSql, connection, transaction);
+                command.CommandTimeout = 60;
+                command.Parameters.Add("@UserID", SqlDbType.Int).Value = userId;
+                command.Parameters.Add("@FromDate", SqlDbType.Date).Value = reportEnd.AddDays(1 - days);
+                command.Parameters.Add("@ToDateExclusive", SqlDbType.Date).Value = reportEnd.AddDays(1);
+
+                progress?.Report(new ReportProgress(null, "Querying saved meals, weight and water records..."));
+                using (SqlDataReader reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false))
+                {
+                    for (int tableIndex = 0; tableIndex < tableNames.Length; tableIndex++)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        var table = new DataTable(tableNames[tableIndex]);
+                        for (int column = 0; column < reader.FieldCount; column++)
+                            table.Columns.Add(reader.GetName(column), reader.GetFieldType(column));
+                        dataSet.Tables.Add(table);
+                        int rows = 0;
+                        progress?.Report(new ReportProgress(null,
+                            $"Loading {table.TableName} ({tableIndex + 1}/{tableNames.Length} tables)..."));
+                        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+                        {
+                            cancellationToken.ThrowIfCancellationRequested();
+                            var values = new object[reader.FieldCount];
+                            reader.GetValues(values);
+                            table.Rows.Add(values);
+                            rows++;
+                            if (rows % 250 == 0)
+                                progress?.Report(new ReportProgress(null,
+                                    $"Loading {table.TableName}: {rows:N0} rows read..."));
+                        }
+                        progress?.Report(new ReportProgress(null,
+                            $"Loaded {tableIndex + 1}/{tableNames.Length} tables; {table.TableName}: {rows:N0} rows."));
+                        if (tableIndex < tableNames.Length - 1 &&
+                            !await reader.NextResultAsync(cancellationToken).ConfigureAwait(false))
+                            throw new DataException("The report query returned an incomplete set of tables.");
+                    }
+                }
+                cancellationToken.ThrowIfCancellationRequested();
+                await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+                progress?.Report(new ReportProgress(100, "Saved report data loaded."));
+                return dataSet;
+            }
+            catch
+            {
+                // Preserve cancellation/error information after releasing all partial rows.
+                dataSet.Dispose();
+                throw;
+            }
         }
 
         internal static void LoadCurrentUserData()

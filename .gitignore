@@ -1,0 +1,20 @@
+# Visual Studio and .NET generated files
+**/[Bb]in/
+**/[Oo]bj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+*.pdb
+
+# Private data and local configuration
+**/TeamMembers.local.tsv
+.env
+.env.*
+*.local.json
+CS312_Group21_*_Multithreading_Network.txt
+
+# Generated reports
+exports/
