@@ -267,7 +267,7 @@ The workflow builds Debug and Release and runs both automated suites on Windows 
 
 ## Documentation
 
-**[Download the final Team 21 project documentation (PDF)](docs/TEAM_21_NutriTrack_Documentation.pdf)** — complete application overview, real redacted screenshots, events, visualization, database design, networking, multithreading and validation.
+**[Download the final Team 21 project documentation (PDF)](docs/TEAM_21_NutriTrack_Documentation.pdf)** — complete application overview, original application screenshots with demonstration data retained, events, visualization, database design, networking, multithreading and validation.
 
 | Document | Purpose |
 |---|---|
