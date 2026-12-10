@@ -11,7 +11,7 @@
 
 ## Get it running on your Windows computer
 
-1. Extract the whole ZIP. Keep all folders together.
+1. Clone the [Group 21 repository](https://github.com/marwan68/NutriTrack-CS312-Group21), or download and extract its source ZIP. Keep all folders together.
 2. Open the **top-level `NutriTrack.sln`** in Visual Studio with the .NET desktop development workload and .NET 8 support.
 3. Create the database by running `NutriTrack/Database/Setup/01_DatabaseDesign.sql` in SSMS. The default instance is `(localdb)\MSSQLLocalDB`. If you use another instance, follow the root README's connection-string section.
 4. Build the solution in **Release**.
@@ -27,14 +27,14 @@ You can also run `Start-Demo.ps1` from PowerShell to build and launch one server
 
 Run the Windows/SQL checks in `docs/DEMO_AND_TESTS.md`. Read `docs/VALIDATION_RESULTS.md` to see which checks were already performed and which require your Windows machine.
 
-Push the **entire project** to the group's GitHub repository. Do not upload only the networking files. Do not add `bin`, `obj`, the private team roster, or passwords.
+The complete project is already published. [Windows CI](https://github.com/marwan68/NutriTrack-CS312-Group21/actions/runs/48490626709) passed all 41 automated checks. Do not add generated files or passwords; the existing team roster is tracked for Debug development only.
 
 Create your individual submission file:
 
 ```powershell
-.\Create-SubmissionFile.ps1 -StudentId 'YOUR_ID' -RepositoryUrl 'https://github.com/YOUR_GROUP/YOUR_REPOSITORY'
+.\Create-SubmissionFile.ps1 -StudentId 'YOUR_ID' -RepositoryUrl 'https://github.com/marwan68/NutriTrack-CS312-Group21'
 ```
 
 Upload that generated `.txt` file to E-learning. The assignment message requires **Thursday, December 10, 2026, at 3:00 PM**; use the course platform's time zone. Each student submits separately. The ZIP itself is not the E-learning submission.
 
-No repository has been published or E-learning submission made by preparing this package. The real repository URL and your student ID are still needed for the final text file.
+The repository has been published. Each student must still generate their own link file and submit it individually on E-learning.

@@ -1,4 +1,22 @@
-# Validation results — December 7, 2026
+# Validation results
+
+## Published Windows CI — December 10, 2026
+
+[GitHub Actions run #48490626709](https://github.com/marwan68/NutriTrack-CS312-Group21/actions/runs/48490626709) verified source commit `704373dab23aa8c1db3910812ad030ca79a10e74`.
+
+| Check | Actual CI result |
+| --- | --- |
+| Release build — all five projects | Passed, 0 warnings, 0 errors |
+| TCP integration checks | 18/18 passed |
+| Report and Windows graphics checks | 23/23 passed, 0 skipped |
+| Total automated checks | 41/41 passed |
+| Interactive Windows Forms / live SQL Server | Manual validation required |
+
+The published source has 137 tracked files including the retained team roster, with no generated build directories. The matching source package contains all five solution projects and all 48 referenced resource files.
+
+## Historical packaged validation — December 7, 2026
+
+The observations below describe the earlier pre-publication package and are retained for historical evidence.
 
 ## Observed results
 
@@ -58,10 +76,10 @@ The seven Windows-only checks use a smaller visual fixture and test PDF signatur
 - Both database setup scripts now use the same `NutriTrackDB` they create/document.
 - The machine-specific database connection was replaced with a LocalDB default and `NUTRITRACK_CONNECTION_STRING` override.
 - Original Designer files, resources, SQL operations, and report formats remain in the source package.
-- No private `TeamMembers.local.tsv` roster is included.
+- The earlier package excluded the roster; the published repository retains the existing roster at the owner's request.
 - Build products, `obj`, IDE caches, local settings, and the downloaded SDK are excluded from the deliverable.
 - Source review found no `Thread.Sleep`, UI-blocking `.Wait()` / `.Result`, or disabled cross-thread checks in the submitted C# implementation.
 
 ## Before the course submission
 
-Run `DEMO_AND_TESTS.md` on Windows against your database, including the earlier CRUD/search/chart functions. Push the complete verified source to the group's actual repository, confirm instructor access, and generate the individually named repository-link text file. Do not claim the unexecuted checks above have passed.
+Run `DEMO_AND_TESTS.md` on Windows against your database, including the earlier CRUD/search/chart functions. The source is already published. Confirm instructor access and generate the individually named repository-link text file. Do not claim the unexecuted checks above have passed.
