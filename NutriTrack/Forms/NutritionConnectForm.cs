@@ -270,7 +270,11 @@ public sealed class NutritionConnectForm : Form
             foreach (ShareRecipient user in message.Users ?? Array.Empty<ShareRecipient>()) _recipient.Items.Add(user);
             // Do not silently switch the recipient if the previous connection disappeared.
             for (int i = 0; i < _recipient.Items.Count; i++)
-                if (((ShareRecipient)_recipient.Items[i]).Id == previous) { _recipient.SelectedIndex = i; break; }
+                if (_recipient.Items[i] is ShareRecipient item && item.Id == previous)
+                {
+                    _recipient.SelectedIndex = i;
+                    break;
+                }
             _operationStatus.Text = _recipient.Items.Count == 0
                 ? "No other users connected. Refresh after another user connects."
                 : $"{_recipient.Items.Count} other user(s) available — choose a recipient.";
