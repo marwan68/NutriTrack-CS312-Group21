@@ -292,7 +292,7 @@ The course requires a separate repository-link text file named using this format
 Create it locally with the included PowerShell script:
 
 ```powershell
-.\\Create-SubmissionFile.ps1 -StudentId YOUR_STUDENT_ID -RepositoryUrl https://github.com/marwan68/NutriTrack-CS312-Group21
+.\Create-SubmissionFile.ps1 -StudentId YOUR_STUDENT_ID -RepositoryUrl https://github.com/marwan68/NutriTrack-CS312-Group21
 ```
 
 The generated file is intentionally ignored by Git because its filename contains a student identifier. Upload it separately to the course platform; do not add it to this public repository.
