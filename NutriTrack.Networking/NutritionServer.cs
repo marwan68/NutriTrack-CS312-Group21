@@ -193,6 +193,29 @@ public sealed class NutritionServer : IAsyncDisposable
             {
                 NetworkMessage? message = await MessageFraming.ReadAsync(peer.Connection.Stream, peer.Connection.Token).ConfigureAwait(false);
                 if (message is null) break;
+                if (message.Kind == MessageKind.RequestUsers)
+                {
+                    ShareRecipient[] users;
+                    lock (sync)
+                        users = clients.Values.Where(p => p.Ready && !p.Connection.IsClosed && p.Id != peer.Id)
+                            .OrderBy(p => p.Info.DisplayName).Select(p => new ShareRecipient(p.Id, p.Info.DisplayName)).ToArray();
+                    // Keep the roster within the existing framed-message size limit.
+                    var roster = new NetworkMessage { Kind = MessageKind.UserList, ClientId = peer.Id,
+                        RequestId = message.RequestId, Users = users };
+                    try { MessageFraming.Encode(roster); }
+                    catch (ArgumentException)
+                    {
+                        await SendPeerErrorAsync(peer, message, "Too many connected users to display.").ConfigureAwait(false);
+                        continue;
+                    }
+                    await peer.Connection.SendAsync(roster).ConfigureAwait(false);
+                    continue;
+                }
+                if (message.Kind is MessageKind.PrivateText or MessageKind.PrivateSummary)
+                {
+                    await ForwardPrivateAsync(peer, message).ConfigureAwait(false);
+                    continue;
+                }
                 if (message.Kind != MessageKind.Summary || message.Summary is null)
                 {
                     await peer.Connection.SendAsync(new NetworkMessage
@@ -267,6 +290,70 @@ public sealed class NutritionServer : IAsyncDisposable
             NotifyClientsChanged();
             Log?.Invoke($"Client disconnected: {peer.Info.DisplayName} ({peer.Info.RemoteEndpoint}).");
         }
+    }
+
+    private static Task SendPeerErrorAsync(ConnectedPeer sender, NetworkMessage request, string error) =>
+        sender.Connection.SendAsync(new NetworkMessage
+        {
+            Kind = MessageKind.Error, RequestId = request.RequestId, ClientId = sender.Id, Text = error
+        });
+
+    private async Task ForwardPrivateAsync(ConnectedPeer sender, NetworkMessage request)
+    {
+        ConnectedPeer? recipient;
+        lock (sync)
+        {
+            clients.TryGetValue(request.RecipientId, out recipient);
+            if (recipient is not { Ready: true } || recipient.Connection.IsClosed || recipient.Id == sender.Id)
+                recipient = null;
+        }
+        if (recipient is null)
+        {
+            await SendPeerErrorAsync(sender, request, "Recipient is no longer available. Refresh the user list.").ConfigureAwait(false);
+            return;
+        }
+
+        string text = string.Empty;
+        NutritionSummary? summary = null;
+        try
+        {
+            if (request.Kind == MessageKind.PrivateText)
+                text = NetworkValidation.MessageText(request.Text);
+            else
+            {
+                if (request.Summary is null) throw new ArgumentException("Load a saved summary first.");
+                // Always derive the sender identity from the registered connection, not the request.
+                summary = request.Summary with { DisplayName = sender.Info.DisplayName };
+                summary.Validate();
+            }
+        }
+        catch (ArgumentException ex)
+        {
+            await SendPeerErrorAsync(sender, request, ex.Message).ConfigureAwait(false);
+            return;
+        }
+
+        try
+        {
+            await recipient.Connection.SendAsync(new NetworkMessage
+            {
+                Kind = request.Kind, RequestId = request.RequestId, ClientId = sender.Id,
+                RecipientId = recipient.Id, SenderName = sender.Info.DisplayName, Text = text, Summary = summary
+            }).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or SocketException or OperationCanceledException or ObjectDisposedException)
+        {
+            await SendPeerErrorAsync(sender, request, "Recipient disconnected or could not receive the data. Refresh users and retry.").ConfigureAwait(false);
+            return;
+        }
+        // This confirms a successful server write, not that the recipient has read the message.
+        await sender.Connection.SendAsync(new NetworkMessage
+        {
+            Kind = MessageKind.PrivateAccepted, RequestId = request.RequestId, ClientId = sender.Id,
+            RecipientId = recipient.Id,
+            Text = $"Forwarded {(summary is null ? "message" : "nutrition summary")} to {recipient.Info.DisplayName}."
+        }).ConfigureAwait(false);
+        Log?.Invoke($"Private data forwarded from {sender.Info.DisplayName} to {recipient.Info.DisplayName}.");
     }
 
     public async Task SendFeedbackAsync(Guid clientId, string text, CancellationToken cancellationToken = default)

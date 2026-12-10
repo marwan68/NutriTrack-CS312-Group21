@@ -11,17 +11,26 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+
+      - name: Install .NET 8 SDK
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Restore solution
+
+      - name: Restore complete solution
         run: dotnet restore NutriTrack.sln
-      - name: Build Release
+
+      - name: Build Debug (all five projects)
+        run: dotnet build NutriTrack.sln --configuration Debug --no-restore
+
+      - name: Build Release (all five projects)
         run: dotnet build NutriTrack.sln --configuration Release --no-restore
+
       - name: Run real TCP integration tests
         run: dotnet run --project NutriTrack.Networking.Tests/NutriTrack.Networking.Tests.csproj --configuration Release --no-build
-      - name: Run export and Windows graphics tests
+
+      - name: Run report export and Windows graphics tests
         run: dotnet run --project NutriTrack.Report.Tests/NutriTrack.Report.Tests.csproj --configuration Release --no-build

@@ -4,11 +4,19 @@ This update keeps the existing Windows Forms screens, Designer files, resources,
 
 ## Connection
 
-`Database/DatabaseConnection.cs` uses this portable default configuration (override with NUTRITRACK_CONNECTION_STRING):
+`Database/DatabaseConnection.cs` uses this portable default configuration (override with `NUTRITRACK_CONNECTION_STRING`):
 
 - Server: `(localdb)\MSSQLLocalDB`
 - Database: `NutriTrackDB`
 - Authentication: Windows Integrated Security
+
+PowerShell override for SQL Server Express:
+
+```powershell
+$env:NUTRITRACK_CONNECTION_STRING = 'Server=.\\SQLEXPRESS;Database=NutriTrackDB;Integrated Security=True;TrustServerCertificate=True;Connect Timeout=10;'
+```
+
+Set the variable before launching the client. Do not commit passwords or local server names.
 
 Do not add a test button to the Dashboard. `DatabaseConnection.TestConnection(out string message)` is available for code-level diagnostics.
 
@@ -68,4 +76,4 @@ Run `Database/ReadingRetrievingData_Demo.sql` in SSMS to inspect the same types 
 
 ## Team Access (DEV)
 
-Debug builds support the six configured team university IDs through a dedicated development login dialog. Each member receives a separate test account and default goals automatically. Regular login still requires its password. No admin permissions are granted. Release builds exclude the passwordless implementation. Keep the local roster and development data private. See `TEAM_DEVELOPMENT_LOGIN.md`.
+Debug builds support the six configured team university IDs through a dedicated development login dialog. Each member receives a separate test account and default goals automatically. Regular login still requires its password. No admin permissions are granted. Release builds exclude the passwordless implementation. The Debug roster is included in this public repository at the owner's request; treat its university IDs as public and use synthetic development data. See `TEAM_DEVELOPMENT_LOGIN.md`.

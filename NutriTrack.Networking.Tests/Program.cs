@@ -27,7 +27,11 @@ var tests = new (string Name, Func<Task> Run)[]
     ("Stopping server cancels idle accept and incomplete client reads", PendingReadShutdownAsync),
     ("Cancellation before sending preserves an established connection", CancelBeforeSendAsync),
     ("Concurrent shutdown, remote EOF and sends release every connection", SimultaneousShutdownAsync),
-    ("Welcome precedes broadcasts while new clients connect", BroadcastDuringHandshakeAsync)
+    ("Welcome precedes broadcasts while new clients connect", BroadcastDuringHandshakeAsync),
+    ("Private bidirectional messages and summaries reach only the selected recipient", PrivateSharingAsync),
+    ("Disconnected recipients and invalid private requests are rejected; sender stays connected", PrivateSharingErrorsAsync),
+    ("Forwarded sender identity comes from the connection, not forged request fields", PrivateSenderIdentityAsync),
+    ("Concurrent private-message load is delivered only to the intended recipient", PrivateSharingLoadAsync)
 };
 int passed = 0;
 foreach ((string name, Func<Task> run) in tests)
@@ -513,10 +517,160 @@ static async Task BroadcastDuringHandshakeAsync()
     }
 }
 
+static async Task PrivateSharingAsync()
+{
+    await using var server = new NutritionServer();
+    await using var a = new NutritionClient();
+    await using var b = new NutritionClient();
+    await using var c = new NutritionClient();
+    var ai = new Inbox(a); var bi = new Inbox(b); var ci = new Inbox(c);
+    await server.StartAsync(IPAddress.Loopback, 0);
+    await a.ConnectAsync("127.0.0.1", server.Port, "Marawan");
+    await b.ConnectAsync("127.0.0.1", server.Port, "Abdelrahman");
+    await c.ConnectAsync("127.0.0.1", server.Port, "Other user");
+    await ai.NextAsync(MessageKind.Welcome); await bi.NextAsync(MessageKind.Welcome); await ci.NextAsync(MessageKind.Welcome);
+    await EventuallyAsync(() => server.GetClients().Count(x => x.DisplayName != "Connecting…") == 3, "Clients not ready.");
+    await a.RequestUsersAsync();
+    var list = await ai.NextAsync(MessageKind.UserList);
+    Check(list.Users is { Length: 2 } && list.Users.Any(x => x.Id == b.ClientId) && list.Users.All(x => x.Id != a.ClientId), "Recipient list incorrect.");
+    await a.SendPrivateTextAsync(b.ClientId, "Hello Abdelrahman!");
+    var text = await bi.NextAsync(MessageKind.PrivateText);
+    var textAck = await ai.NextAsync(MessageKind.PrivateAccepted);
+    Check(text.Text == "Hello Abdelrahman!" && text.ClientId == a.ClientId && text.RecipientId == b.ClientId && text.SenderName == "Marawan" && textAck.RequestId == text.RequestId, "Private message routing/ack incorrect.");
+    var summary = Summary("Abdelrahman", 5);
+    await b.SendPrivateSummaryAsync(a.ClientId, summary);
+    var received = await ai.NextAsync(MessageKind.PrivateSummary);
+    var ack = await bi.NextAsync(MessageKind.PrivateAccepted);
+    Check(received.Summary == summary && received.SenderName == "Abdelrahman" && received.ClientId == b.ClientId && received.RecipientId == a.ClientId && ack.RequestId == received.RequestId, "Private summary routing/ack incorrect.");
+    await a.SendPrivateSummaryAsync(b.ClientId, Summary("Marawan"));
+    await bi.NextAsync(MessageKind.PrivateSummary); await ai.NextAsync(MessageKind.PrivateAccepted);
+    await b.SendPrivateTextAsync(a.ClientId, "Thank you!");
+    Check((await ai.NextAsync(MessageKind.PrivateText)).Text == "Thank you!", "Reply failed.");
+    await bi.NextAsync(MessageKind.PrivateAccepted);
+    // The notice is sent after the private acknowledgements, so any wrongly routed
+    // private frame would appear before this notice in the third client's TCP stream.
+    await server.BroadcastAsync("Public notice");
+    await ai.NextAsync(MessageKind.Notice); await bi.NextAsync(MessageKind.Notice); await ci.NextAsync(MessageKind.Notice);
+    await a.SendSummaryAsync(Summary()); await ai.NextAsync(MessageKind.SummaryAccepted);
+}
+
+static async Task PrivateSharingErrorsAsync()
+{
+    await using var server = new NutritionServer();
+    await using var a = new NutritionClient();
+    await using var b = new NutritionClient();
+    var ai = new Inbox(a);
+    await server.StartAsync(IPAddress.Loopback, 0);
+    await a.ConnectAsync("127.0.0.1", server.Port, "Sender");
+    await b.ConnectAsync("127.0.0.1", server.Port, "Recipient");
+    await ai.NextAsync(MessageKind.Welcome);
+    Guid oldId = b.ClientId;
+    await b.DisconnectAsync();
+    await EventuallyAsync(() => server.GetClients().All(x => x.Id != oldId), "Disconnected recipient still registered.");
+    await a.SendPrivateTextAsync(oldId, "No longer online");
+    await ai.NextAsync(MessageKind.Error);
+    await a.SendPrivateSummaryAsync(oldId, Summary());
+    await ai.NextAsync(MessageKind.Error);
+    await ExpectAsync<ArgumentException>(() => a.SendPrivateTextAsync(a.ClientId, "Self"));
+    await ExpectAsync<ArgumentException>(() => a.SendPrivateTextAsync(b.ClientId, new string('x', 4097)));
+    await a.RequestUsersAsync();
+    Check((await ai.NextAsync(MessageKind.UserList)).Users is { Length: 0 }, "Stale recipient in refreshed list.");
+    var bi = new Inbox(b);
+    await b.ConnectAsync("127.0.0.1", server.Port, "Recipient");
+    await bi.NextAsync(MessageKind.Welcome);
+    await EventuallyAsync(() => server.GetClients().Any(x => x.Id == b.ClientId && x.DisplayName == "Recipient"), "Recipient did not reconnect.");
+    Check(b.ClientId != oldId, "Reconnected recipient reused old connection ID.");
+    await a.SendPrivateTextAsync(b.ClientId, "Back online");
+    await ai.NextAsync(MessageKind.PrivateAccepted); await bi.NextAsync(MessageKind.PrivateText);
+    Check(a.IsConnected, "Sender disconnected after invalid request.");
+}
+
+static async Task PrivateSharingLoadAsync()
+{
+    await using var server = new NutritionServer();
+    await using var senderA = new NutritionClient();
+    await using var senderB = new NutritionClient();
+    await using var recipient = new NutritionClient();
+    await using var observer = new NutritionClient();
+    var inboxA = new Inbox(senderA);
+    var inboxB = new Inbox(senderB);
+    var inboxRecipient = new Inbox(recipient);
+    var inboxObserver = new Inbox(observer);
+
+    await server.StartAsync(IPAddress.Loopback, 0);
+    await Task.WhenAll(
+        senderA.ConnectAsync("127.0.0.1", server.Port, "Sender A"),
+        senderB.ConnectAsync("127.0.0.1", server.Port, "Sender B"),
+        recipient.ConnectAsync("127.0.0.1", server.Port, "Recipient"),
+        observer.ConnectAsync("127.0.0.1", server.Port, "Observer"));
+    await inboxA.NextAsync(MessageKind.Welcome);
+    await inboxB.NextAsync(MessageKind.Welcome);
+    await inboxRecipient.NextAsync(MessageKind.Welcome);
+    await inboxObserver.NextAsync(MessageKind.Welcome);
+    await EventuallyAsync(() => server.GetClients().Count == 4, "All four clients did not become ready.");
+
+    const int messagesPerSender = 100;
+    Task[] sends = Enumerable.Range(0, messagesPerSender)
+        .Select(i => senderA.SendPrivateTextAsync(recipient.ClientId, $"A-{i:D3}"))
+        .Concat(Enumerable.Range(0, messagesPerSender)
+            .Select(i => senderB.SendPrivateTextAsync(recipient.ClientId, $"B-{i:D3}")))
+        .ToArray();
+    await Task.WhenAll(sends);
+
+    NetworkMessage[] received = await inboxRecipient.TakeAsync(messagesPerSender * 2);
+    NetworkMessage[][] senderAcks = await Task.WhenAll(
+        inboxA.TakeAsync(messagesPerSender), inboxB.TakeAsync(messagesPerSender));
+    NetworkMessage[] acknowledgements = senderAcks.SelectMany(items => items).ToArray();
+
+    Check(received.Length == 200 && received.Select(message => message.Text).Distinct().Count() == 200,
+        "All 200 concurrently submitted messages arrived exactly once.");
+    Check(received.All(message => message.Kind == MessageKind.PrivateText
+        && message.RecipientId == recipient.ClientId
+        && (message.ClientId == senderA.ClientId || message.ClientId == senderB.ClientId)),
+        "Every delivered message identifies one of the two senders and the selected recipient.");
+    Check(acknowledgements.Length == 200
+        && acknowledgements.All(message => message.Kind == MessageKind.PrivateAccepted)
+        && acknowledgements.Select(message => message.RequestId).Distinct().Count() == 200,
+        "Each sender received one matching forwarding acknowledgement per message.");
+    Check(!inboxObserver.HasPending,
+        "An unrelated connected client received none of the targeted private messages.");
+}
+
+static async Task PrivateSenderIdentityAsync()
+{
+    await using var server = new NutritionServer();
+    await using var recipient = new NutritionClient();
+    var inbox = new Inbox(recipient);
+    await server.StartAsync(IPAddress.Loopback, 0);
+    await recipient.ConnectAsync("127.0.0.1", server.Port, "Recipient");
+    await inbox.NextAsync(MessageKind.Welcome);
+    await EventuallyAsync(() => server.GetClients().Any(x => x.Id == recipient.ClientId && x.DisplayName == "Recipient"), "Recipient not ready.");
+    var (socket, id) = await RawClientAsync(server.Port, "Actual sender");
+    using (socket)
+    {
+        await MessageFraming.WriteAsync(socket.GetStream(), new NetworkMessage
+        {
+            Kind = MessageKind.PrivateSummary, ClientId = Guid.NewGuid(), SenderName = "Forged name",
+            RecipientId = recipient.ClientId, Summary = Summary("Forged name")
+        });
+        var incoming = await inbox.NextAsync(MessageKind.PrivateSummary);
+        Check(incoming.ClientId == id && incoming.SenderName == "Actual sender" && incoming.Summary?.DisplayName == "Actual sender", "Server trusted forged sender fields.");
+        Check((await MessageFraming.ReadAsync(socket.GetStream()))?.Kind == MessageKind.PrivateAccepted, "Private summary not acknowledged.");
+        await MessageFraming.WriteAsync(socket.GetStream(), new NetworkMessage
+        {
+            Kind = MessageKind.PrivateSummary, RecipientId = recipient.ClientId, Summary = Summary() with { TotalCalories = -1 }
+        });
+        Check((await MessageFraming.ReadAsync(socket.GetStream()))?.Kind == MessageKind.Error, "Invalid summary forwarded.");
+        await server.BroadcastAsync("Still connected");
+        await inbox.NextAsync(MessageKind.Notice);
+    }
+}
+
 sealed class Inbox
 {
     private readonly Channel<NetworkMessage> messages = Channel.CreateUnbounded<NetworkMessage>();
     public Inbox(NutritionClient client) => client.MessageReceived += message => messages.Writer.TryWrite(message);
+    public bool HasPending => messages.Reader.TryPeek(out _);
 
     public async Task<NetworkMessage> NextAsync(MessageKind expected)
     {

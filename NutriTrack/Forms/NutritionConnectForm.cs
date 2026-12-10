@@ -26,6 +26,11 @@ public sealed class NutritionConnectForm : Form
     private readonly ComboBox _period = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 130 };
     private readonly Button _load = MakeButton("Load saved summary");
     private readonly Button _send = MakeButton("Send summary for review");
+    private readonly ComboBox _recipient = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 235 };
+    private readonly Button _refreshUsers = MakeButton("Refresh users");
+    private readonly Button _shareSummary = MakeButton("Send summary to user");
+    private readonly TextBox _privateText = new() { Width = 390, MaxLength = 2000, PlaceholderText = "Type a private message..." };
+    private readonly Button _sendPrivate = MakeButton("Send message");
     private readonly Button _cancel = MakeButton("Cancel operation");
     private readonly Label _operationStatus = new() { AutoSize = true, Text = "Ready — load your saved summary to preview it.", Dock = DockStyle.Fill };
     private readonly ProgressBar _progress = new() { Dock = DockStyle.Fill, Maximum = 100, Height = 16, Visible = false };
@@ -71,8 +76,10 @@ public sealed class NutritionConnectForm : Form
 
     private void BuildLayout()
     {
-        var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(18), ColumnCount = 1, RowCount = 8 };
+        var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(18), ColumnCount = 1, RowCount = 10 };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
@@ -99,19 +106,25 @@ public sealed class NutritionConnectForm : Form
         _operationStatus.Padding = new Padding(0, 8, 0, 6);
         root.Controls.Add(_operationStatus, 0, 4);
         root.Controls.Add(_progress, 0, 5);
+        var sharing = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = true };
+        sharing.Controls.AddRange(new Control[] { Caption("Send to user"), _recipient, _refreshUsers, _shareSummary });
+        root.Controls.Add(sharing, 0, 6);
+        var chat = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = true };
+        chat.Controls.AddRange(new Control[] { Caption("Private message"), _privateText, _sendPrivate });
+        root.Controls.Add(chat, 0, 7);
         var body = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
         body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 47));
         body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 53));
         body.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         body.Controls.Add(Group("Summary preview — saved database records", _preview), 0, 0);
-        body.Controls.Add(Group("Server replies and connection activity", _messages), 1, 0);
-        root.Controls.Add(body, 0, 6);
+        body.Controls.Add(Group("Private messages, shared summaries and server replies", _messages), 1, 0);
+        root.Controls.Add(body, 0, 8);
         root.Controls.Add(new Label
         {
             AutoSize = true, Dock = DockStyle.Fill, Padding = new Padding(0, 9, 0, 0),
-            Text = "Only the displayed totals and display name are shared when you click Send. " +
-                "Your password, email, photos and individual meal details are not sent."
-        }, 0, 7);
+            Text = "Summary sharing sends only the displayed totals and display name. Private messages send the text you type. " +
+                "Use test data: this classroom TCP connection is not encrypted or authenticated."
+        }, 0, 9);
         Controls.Add(root);
     }
 
@@ -125,12 +138,14 @@ public sealed class NutritionConnectForm : Form
             _connectionStatus.Text = _client.IsConnected
                 ? $"Connected to {_address.Text.Trim()}:{(int)_port.Value}"
                 : "Disconnected — you can connect again";
+            if (!_client.IsConnected) _recipient.Items.Clear();
             UpdateControls();
         });
         _client.MessageReceived += message => PostToUi(() => ReceiveMessage(message));
         _connect.Click += async (_, _) => await BeginOperationAsync("Connecting...", async token =>
         {
             EnsureCurrentUser();
+            _recipient.Items.Clear();
             string host = _address.Text.Trim();
             if (host.Length == 0) throw new ArgumentException("Enter the server address, such as 127.0.0.1.");
             string alias = ValidatedAlias();
@@ -138,7 +153,8 @@ public sealed class NutritionConnectForm : Form
             if (!_client.IsConnected)
                 throw new IOException("The server closed the connection during setup. You can connect again.");
             _connectionStatus.Text = $"Connected to {host}:{(int)_port.Value}";
-            _operationStatus.Text = "Connected — load a summary or send the current preview.";
+            _operationStatus.Text = "Connected — load a summary or select another user.";
+            await _client.RequestUsersAsync(token);
         });
         _disconnect.Click += async (_, _) =>
         {
@@ -154,6 +170,32 @@ public sealed class NutritionConnectForm : Form
             await _client.SendSummaryAsync(snapshot, token);
             if (_operationStatus.Text == "Sending nutrition summary...")
                 _operationStatus.Text = "Summary transmitted. Server acknowledgements and feedback appear in the history.";
+        });
+        _recipient.SelectedIndexChanged += (_, _) => UpdateControls();
+        _privateText.TextChanged += (_, _) => UpdateControls();
+        _refreshUsers.Click += async (_, _) => await BeginOperationAsync("Refreshing users...", async token =>
+        {
+            EnsureCurrentUser();
+            await _client.RequestUsersAsync(token);
+            if (_operationStatus.Text == "Refreshing users...") _operationStatus.Text = "User list requested.";
+        });
+        _shareSummary.Click += async (_, _) => await BeginOperationAsync("Sharing nutrition summary...", async token =>
+        {
+            EnsureCurrentUser();
+            var recipient = SelectedRecipient();
+            var summary = _summary ?? throw new InvalidOperationException("Load a saved summary first.");
+            await _client.SendPrivateSummaryAsync(recipient.Id, summary, token);
+            if (_operationStatus.Text == "Sharing nutrition summary...") _operationStatus.Text = "Summary sent to server for forwarding.";
+        });
+        _sendPrivate.Click += async (_, _) => await BeginOperationAsync("Sending private message...", async token =>
+        {
+            EnsureCurrentUser();
+            var recipient = SelectedRecipient();
+            string text = _privateText.Text.Trim();
+            await _client.SendPrivateTextAsync(recipient.Id, text, token);
+            AppendMessage($"To {recipient.DisplayName} (submitted): {text}");
+            _privateText.Clear();
+            if (_operationStatus.Text == "Sending private message...") _operationStatus.Text = "Message sent to server for forwarding.";
         });
         _cancel.Click += (_, _) =>
         {
@@ -204,20 +246,47 @@ public sealed class NutritionConnectForm : Form
 
     private void ShowSummary(NutritionSummary summary)
     {
-        _preview.Text = $"Display name: {summary.DisplayName}\r\n" +
+        _preview.Text = FormatSummary(summary) + "\r\n\r\n" +
+            "The average uses days with meal records. These are saved totals, not an estimate of unlogged meals. " +
+            "Load again after changing your records.";
+    }
+
+    private static string FormatSummary(NutritionSummary summary) => $"Display name: {summary.DisplayName}\r\n" +
             $"Period: {summary.PeriodStart:d} to {summary.PeriodEnd:d}\r\n\r\n" +
             $"Meals logged: {summary.MealsLogged:N0}\r\n" +
             $"Days with meal records: {summary.LoggedDays:N0}\r\n" +
             $"Total calories: {summary.TotalCalories:N0} kcal\r\n" +
             $"Average per logged day: {summary.AverageDailyCalories:N0} kcal\r\n" +
             $"Saved daily calorie goal: {summary.CalorieGoal:N0} kcal\r\n" +
-            $"Total water logged: {summary.TotalWaterMl:N0} mL\r\n\r\n" +
-            "The average uses days with meal records. These are saved totals, not an estimate of unlogged meals. " +
-            "Load again after changing your records.";
-    }
+            $"Total water logged: {summary.TotalWaterMl:N0} mL";
 
     private void ReceiveMessage(NetworkMessage message)
     {
+        if (message.Kind == MessageKind.UserList)
+        {
+            if (!_client.IsConnected || message.ClientId != _client.ClientId) return;
+            Guid? previous = (_recipient.SelectedItem as ShareRecipient)?.Id;
+            _recipient.Items.Clear();
+            foreach (ShareRecipient user in message.Users ?? Array.Empty<ShareRecipient>()) _recipient.Items.Add(user);
+            // Do not silently switch the recipient if the previous connection disappeared.
+            for (int i = 0; i < _recipient.Items.Count; i++)
+                if (((ShareRecipient)_recipient.Items[i]).Id == previous) { _recipient.SelectedIndex = i; break; }
+            _operationStatus.Text = _recipient.Items.Count == 0
+                ? "No other users connected. Refresh after another user connects."
+                : $"{_recipient.Items.Count} other user(s) available — choose a recipient.";
+            UpdateControls();
+            return;
+        }
+        if (message.Kind is MessageKind.PrivateText or MessageKind.PrivateSummary)
+        {
+            if (!_client.IsConnected || message.RecipientId != _client.ClientId) return;
+            if (message.Kind == MessageKind.PrivateSummary && message.Summary is not null)
+                AppendMessage($"Shared summary from {message.SenderName}:\n{FormatSummary(message.Summary)}");
+            else if (message.Kind == MessageKind.PrivateText)
+                AppendMessage($"Private message from {message.SenderName}: {message.Text}");
+            _operationStatus.Text = $"New private data from {message.SenderName}.";
+            return;
+        }
         string label = message.Kind switch
         {
             MessageKind.Welcome => "Server welcome",
@@ -225,11 +294,14 @@ public sealed class NutritionConnectForm : Form
             MessageKind.Feedback => "Review feedback",
             MessageKind.Notice => "Server notice",
             MessageKind.Error => "Server error",
+            MessageKind.PrivateAccepted => "Private send confirmation",
             _ => "Server message"
         };
         AppendMessage($"{label}: {message.Text}");
         if (message.Kind == MessageKind.SummaryAccepted)
             _operationStatus.Text = "Server acknowledged the summary. You can send another summary on this connection.";
+        else if (message.Kind == MessageKind.PrivateAccepted)
+            _operationStatus.Text = message.Text;
         else if (message.Kind == MessageKind.Feedback)
             _operationStatus.Text = "New review feedback received.";
         else if (message.Kind == MessageKind.Error)
@@ -315,6 +387,9 @@ public sealed class NutritionConnectForm : Form
         return alias;
     }
 
+    private ShareRecipient SelectedRecipient() => _recipient.SelectedItem as ShareRecipient
+        ?? throw new InvalidOperationException("Refresh users and select a recipient first.");
+
     private void UpdateControls()
     {
         bool available = !_closing && !_disconnecting;
@@ -325,6 +400,10 @@ public sealed class NutritionConnectForm : Form
         _period.Enabled = available && !_busy;
         _load.Enabled = available && !_busy;
         _send.Enabled = available && !_busy && connected && _summary != null;
+        bool canShare = available && !_busy && connected;
+        _refreshUsers.Enabled = _recipient.Enabled = _privateText.Enabled = canShare;
+        _shareSummary.Enabled = canShare && _recipient.SelectedItem is ShareRecipient && _summary != null;
+        _sendPrivate.Enabled = canShare && _recipient.SelectedItem is ShareRecipient && !string.IsNullOrWhiteSpace(_privateText.Text);
         _cancel.Enabled = available && _busy && !(_operationCancellation?.IsCancellationRequested ?? true);
     }
 

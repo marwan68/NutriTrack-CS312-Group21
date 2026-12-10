@@ -1,95 +1,94 @@
-# Demonstration and tests
+# NutriTrack — demonstration and test checklist
 
-Use **test accounts and invented records**. Record your own observed results. This checklist is not pre-filled as passed: the actual Windows forms and your SQL database have to be exercised on your computer.
+Run this checklist on Windows with the database configured. Use synthetic records and test accounts.
 
-## 1. Prepare
+## 1. Database and original application
 
-1. Build the top-level solution in Release.
-2. Run the database setup and verification scripts on the instance configured for NutriTrack.
-3. Register two ordinary test accounts. Do not use the seeded account with a null password.
-4. Add a few meals with known calorie totals, plus water and weight records. For example, add two meals of 400 and 600 kcal on one day. That day's saved total should be 1,000 kcal.
-5. Launch one server and two client processes. `Start-Demo.ps1` can build and launch these windows.
+1. Run `NutriTrack/Database/Setup/01_DatabaseDesign.sql` and `02_VerifyDesign.sql`.
+2. Register two ordinary test accounts.
+3. Add meals with known values (for example, 400 kcal and 600 kcal on one day), plus water and weight records.
+4. Verify the dashboard totals match the saved records.
+5. Add, view, edit, delete, search and filter meals.
+6. Change profile/goals and confirm the changes persist.
+7. Navigate away, return, restart the app and sign in again. Confirm records persist.
+8. Compare Analytics and Reports to the known database values.
+9. Run `NutriTrack/Database/VerifyPersistence.sql` after setting its test-account email parameter.
 
-## 2. Show the integrated networking feature
+## 2. Review server and report submission
 
-1. In the server, use `127.0.0.1:5050` and click **Start server**. Confirm the log reports listening.
-2. In each client, log in and open **Dashboard → Nutrition Connect**. Choose distinguishable display names and connect to the same endpoint.
-3. Confirm the server shows **two actual connections** with different client IDs.
-4. In client A, select 7/30/90 days, choose **Load saved summary**, and inspect the preview.
-5. Compare the preview with that user's saved Reports totals; then choose **Send summary for review**.
-6. Confirm the server shows that summary and client A receives **Summary accepted**.
-7. Repeat with client B. Send several summaries without disconnecting either client.
-8. Select A on the server, enter a specific comment about A's submitted report, and choose **Send to selected client**. Check A receives it and B does not.
-9. Send a **Broadcast notice** and check both clients receive it. Check activity logs for any failed recipient.
-10. Disconnect A. Confirm A disappears from the server's client list while B can still send and receive.
-11. Reconnect A. Its new connection should appear and work.
-12. Stop the server with both clients connected. Both clients should detect disconnection, the list should clear, and the server should release the port.
-13. Restart the server on the same port and reconnect both clients.
+1. Start `NutriTrack.Server`; click **Start server** at `127.0.0.1:5050`.
+2. Start two client processes, sign in to separate accounts, and open **Dashboard → Nutrition Connect**.
+3. Connect both clients. Confirm the server lists two active connections with different connection IDs.
+4. Load a 7-, 30- or 90-day saved summary in client A. Check the preview against the user's saved records.
+5. Send the summary for review. Confirm the server receives it and the sender receives **Summary accepted**.
+6. Repeat with client B.
+7. Select client A on the server, send individual feedback, and confirm only A receives it.
+8. Broadcast a notice and confirm all connected clients receive it.
+9. Disconnect A. Confirm A is removed and B remains usable. Reconnect A and send another summary.
 
-During the demonstration, move and resize both network windows. Waiting for connections, incoming data, and replies should not freeze the interface. Reports are loaded through the database; networking is not a standalone echo demonstration or fabricated local data exchange.
+## 3. Targeted client-to-client sharing
 
-## 3. Demonstrate background work, progress, and cancellation
+1. Keep at least two clients connected to the same server.
+2. In client A click **Refresh users** and select client B.
+3. Send a text message. Confirm it appears in B's history and A receives a forwarding confirmation.
+4. Load a saved summary in A and choose **Send summary to user**. Confirm B receives the summary and A remains connected.
+5. Repeat in the opposite direction.
+6. Connect a third observer client and verify it receives neither targeted message.
+7. Disconnect B, refresh A's user list and try to send to B's old connection. Confirm the server rejects the stale recipient and A remains connected.
+8. Reconnect B and refresh. Confirm B receives a new connection ID and becomes selectable.
+9. Confirm private summaries do not appear in the server's review panel; submit a separate review summary to verify the two workflows remain distinct.
 
-1. Open **Reports**. It starts an asynchronous read of the signed-in user's records.
-2. Observe status/activity while reading SQL data and completed-work progress during snapshot preparation.
-3. After completion, export CSV and XLSX. Open the files and compare totals and details to the displayed report.
-4. Export PDF, HTML, and PNG on Windows; verify text, tables, charts, page content, and file opening.
-5. Move the window during export. Controls that remain available should respond.
-6. During a sufficiently large export, click **Cancel**. Confirm a Cancelled status and restored controls.
-7. If exporting over an existing file, confirm cancellation preserves that original file. Confirm no temporary `.tmp` output remains in the destination folder.
-8. Export again successfully. Also cancel a report reload, then press **Reload** to start again.
-9. Navigate away, log out, or close during work. Active work should be cancelled and awaited before leaving; the next session must not receive results from the previous user.
+Detailed steps and protocol limitations: `docs/CLIENT_TO_CLIENT.md`.
 
-Small real datasets can finish before you can click Cancel. No deliberate sleep or fake progress was added. For an interactive cancellation demonstration, use a dedicated test account with a large set of invented records. The report console suite creates a separate 20,000-row in-memory fixture and reliably checks cancellation without changing anyone's SQL data. That fixture is a test, not the application's source of report data.
+## 4. Multithreading, progress and report export
 
-## 4. Negative cases and recovery
+1. Open **Reports** and observe the asynchronous database read.
+2. Export CSV and XLSX; open both files and compare values with the on-screen report.
+3. Export PDF, HTML and PNG on Windows. Check text, charts, pages and image dimensions.
+4. Move and resize the window during an export; confirm the UI remains responsive.
+5. Use a dedicated test account with a large set of invented records to demonstrate cancellation. Confirm controls recover and the previous destination file is preserved.
+6. Confirm no temporary `.tmp` files remain after cancellation.
+7. Export again successfully.
+8. Cancel a report reload, navigate away or close the form during work, then verify the next session does not display the previous user's data.
 
-| Check | Expected result |
+Small datasets may finish too quickly for a manual cancellation demonstration. The report test executable uses a separate 20,000-row in-memory fixture and does not change SQL Server data.
+
+## 5. Negative cases and recovery
+
+| Scenario | Expected behavior |
 |---|---|
-| Connect before the server is started | A connection error, no crash, Connect becomes available again. |
-| Wrong hostname or closed port | Clear error or bounded connection timeout; cancellation works. |
-| Empty address, name, or feedback | Validation message before attempting the relevant operation. |
-| Out-of-range port | Numeric control limits valid values; core methods also validate. |
-| Start a second listener on the same endpoint | Port-in-use error; the first server keeps running. |
-| Try to send before connecting/loading | Send controls remain unavailable and the core rejects an invalid state. |
-| Terminate one client process | Server removes that peer; other clients stay functional. |
-| Terminate the server process | Clients detect EOF/socket error and become reconnectable. |
-| Stop/close while sending | Cancellation/cleanup complete without unhandled exceptions. |
-| Connect another client during a broadcast | Welcome/handshake completes before notices are sent to that peer. |
-| Database unavailable | Error displayed, loading state cleared, retry possible after configuration is fixed. |
-| Export to an unwritable or unavailable destination | File error displayed, controls restored, old destination preserved if commit never occurred. |
+| Server is not running | Client reports connection failure and can retry. |
+| Invalid hostname or closed port | Clear error or bounded timeout; no frozen UI. |
+| Empty/invalid display name or invalid port | Validation rejects the input. |
+| Second server uses an occupied port | Startup fails; original server remains usable. |
+| Send before connecting/loading | UI disables the action and the core API rejects invalid state. |
+| Recipient disconnects before a targeted send | Server returns an error; sender remains connected. |
+| Self-send or overlong private message | Client API rejects the request. |
+| Malformed or invalid summary | Server rejects the request without taking down healthy peers. |
+| One client terminates unexpectedly | Server removes that connection; other clients remain usable. |
+| Server stops during traffic | Clients detect disconnect; server releases the port. |
+| Database unavailable | Error is displayed, loading state clears and retry is possible after configuration is fixed. |
+| Export destination is unavailable | Error is displayed and an existing destination is preserved if commit did not occur. |
 
-## 5. Preserve the earlier database features
+## 6. Automated suites
 
-- Register, log in, and reject an incorrect password.
-- Add, display, edit, delete, search, and filter meals.
-- Verify all user-owned reads/updates are scoped to the signed-in user.
-- Add water and dated weight records; change profile and goals.
-- Navigate away and back, then restart the application to verify persistence.
-- Verify Manage Meals DataGridView binding and sorting/filtering behavior.
-- Compare dashboard totals, analytics, charts, and Reports with known saved values.
-- Review the existing transaction demonstrations if required by the earlier assignment.
-
-The private development roster is excluded from this package. Normal registration and password login do not need that file.
-
-## 6. Automated tests
-
-From the solution folder:
+Run from the repository root:
 
 ```powershell
-dotnet build .\NutriTrack.sln -c Release
-dotnet run --project .\NutriTrack.Networking.Tests\NutriTrack.Networking.Tests.csproj -c Release --no-build
-dotnet run --project .\NutriTrack.Report.Tests\NutriTrack.Report.Tests.csproj -c Release --no-build
+dotnet restore NutriTrack.sln
+dotnet build NutriTrack.sln -c Debug
+dotnet build NutriTrack.sln -c Release
+dotnet run --project NutriTrack.Networking.Tests/NutriTrack.Networking.Tests.csproj -c Release
+dotnet run --project NutriTrack.Report.Tests/NutriTrack.Report.Tests.csproj -c Release
 ```
 
-The networking suite opens real loopback sockets. It includes multi-client messages, UTF-8, framing, malformed input, concurrent replies/broadcasts, shutdown, reconnect, and the identified lifecycle races.
+- Networking tests use real loopback TCP sockets, not a mock server.
+- Report tests use deterministic, invented in-memory records, not a live user database.
+- The Windows report suite includes graphics/export checks; Linux may skip Windows-only GDI+ checks.
+- CI does not perform interactive form testing or connect to your local SQL Server.
 
-The report suite exercises production export code. CSV/XLSX tests run on Linux or Windows. PDF/HTML/PNG rendering tests run **only on Windows** and explicitly show as skipped elsewhere. Passing these does not substitute for the interactive forms and SQL checks above.
+## 7. Security and course demonstration
 
-A Windows GitHub Actions workflow is included. It runs only after this source is pushed to a repository where Actions is enabled; including the workflow is not evidence that a remote run has already happened.
+The TCP module is a teaching implementation without TLS or authenticated peers. The server display name is an alias supplied by the client; it is not verified against the SQL login. Targeted messages are routed to one active connection but are not encrypted. Do not use real health data or expose the listener to untrusted networks.
 
-## 7. Finish the individual submission
-
-Check the complete repository is visible to the instructor. Run `Create-SubmissionFile.ps1` with your real student ID and the exact group repository URL. Inspect the created file: it should contain the URL and be named `CS312_Group21_YourStudentID_Multithreading_Network.txt`.
-
-Each member uploads their own text file. The supplied message says the deadline is **Thursday, December 10, 2026, at 3:00 PM**. It does not specify a time zone; follow E-learning's displayed deadline.
+The Debug Team Access roster is included in the public repository at the owner's request and contains university IDs. Use normal registered accounts for Release/public demonstrations.

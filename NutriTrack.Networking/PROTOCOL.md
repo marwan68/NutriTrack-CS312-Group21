@@ -22,7 +22,7 @@ Each message contains:
 
 Bodies must be between 1 and 65,536 bytes. `MessageFraming.ReadAsync` reads until the whole header and body arrive; it does not assume one TCP read equals one message. It also handles several messages arriving together. Invalid lengths are rejected before a body allocation. Invalid UTF-8, invalid JSON, unsupported protocol versions, and unknown message kinds are rejected. EOF before a header starts is a normal disconnect; EOF halfway through a header or body is a truncated-frame error.
 
-The envelope contains `version` (currently `1`), `kind`, `requestId`, `clientId`, `text`, optional `summary`, and `sentAt`. Request identifiers are GUIDs. Reply messages reuse the corresponding request identifier. The server assigns a distinct connection identifier; it is not an authenticated user identity.
+The envelope contains `version` (currently `1`), `kind`, `requestId`, `clientId`, `text`, optional `summary`, `recipientId`, `senderName`, optional `users`, and `sentAt`. Request identifiers are GUIDs. Reply messages reuse the corresponding request identifier. The server assigns a distinct connection identifier; it is not an authenticated user identity.
 
 | Kind | Direction | Purpose |
 |---|---|---|
@@ -33,6 +33,13 @@ The envelope contains `version` (currently `1`), `kind`, `requestId`, `clientId`
 | `Feedback` | Server → one client | Send reviewer feedback to the selected active connection. |
 | `Notice` | Server → connected clients | Send a nutrition-review notice to all ready connections. |
 | `Error` | Server → client | Explain a rejected application request or invalid report. |
+| `RequestUsers` | Client → server | Ask for currently ready peers, excluding self. |
+| `UserList` | Server → requesting client | Return connection IDs and aliases only. |
+| `PrivateText` | Client → server → selected client | Relay private text to the specified recipient connection. |
+| `PrivateSummary` | Client → server → selected client | Relay validated nutrition totals without adding them to the review desk. |
+| `PrivateAccepted` | Server → sending client | Confirm the server wrote the private frame to the recipient socket; not a read receipt. |
+
+Use the updated server and both updated clients together. Private requests carry `recipientId`; the server ignores claimed sender identity and derives it from the registered connection. The roster is loaded on connection and manually refreshed. Recipient IDs change on reconnection, and a stale ID results in an error rather than delivery to a different user. No offline delivery or message persistence is provided. Private means targeted delivery, not encryption or authenticated identity.
 
 `Welcome` is always the first server message. The server makes a connection eligible for feedback and broadcasts only after that message has been written. A connection remains open for repeated reports, replies, feedback, and notices. A malformed frame closes only the offending connection; an invalid report receives an error and the connection can continue.
 

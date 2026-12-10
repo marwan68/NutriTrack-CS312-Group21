@@ -1,20 +1,19 @@
-# Visual Studio and .NET generated files
-**/[Bb]in/
-**/[Oo]bj/
+# Generated Visual Studio / .NET files
+**/bin/
+**/obj/
 .vs/
 *.user
 *.suo
-*.userosscache
-*.sln.docstates
 TestResults/
-*.pdb
 
-# Private data and local configuration
+# Local account data, configuration, and generated submission files
 **/TeamMembers.local.tsv
 .env
-.env.*
 *.local.json
 CS312_Group21_*_Multithreading_Network.txt
 
-# Generated reports
+# Locally generated reports
 exports/
+
+# This student's required course submission link file is intentionally tracked.
+!CS312_Group21_200039159_Multithreading_Network.txt

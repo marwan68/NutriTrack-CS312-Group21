@@ -47,3 +47,20 @@ This maps the 25 numbered requirements in the supplied assignment message to sou
 ## Why there is no unnecessary raw Thread
 
 The assignment says to create a `Thread` **where appropriate**. Here, `Task.Run` supplies worker-pool threads for finite CPU-bound report work, while asynchronous database/network APIs handle I/O without occupying a thread solely to wait. A dedicated raw thread would not add a needed feature. The code still demonstrates real background execution, UI-thread separation, synchronization, progress, and cancellation.
+
+
+## Additional client-to-client communication feature
+
+The uploaded revision adds targeted client-to-client sharing on top of the original 25 networking requirements. These are implementation-specific additions, not a change to the original assignment numbering.
+
+| Capability | Implementation | Verification |
+|---|---|---|
+| Connected-user discovery | `RequestUsers` / `UserList` message kinds; server returns ready peers except the requester. | Refresh the list from two or more connected clients. |
+| Targeted text messages | `PrivateText` carries a recipient connection GUID and validated text. | Send A→B and B→A; a third observer receives no private frame. |
+| Targeted nutrition summaries | `PrivateSummary` carries a validated `NutritionSummary`; server replaces the claimed sender display name with the active connection alias. | Share a saved summary; confirm it does not enter the review panel. |
+| Forwarding acknowledgement | `PrivateAccepted` confirms the server successfully wrote to the recipient socket. | Confirm the sender sees a forwarding confirmation; it is not a read receipt. |
+| Stale-recipient handling | Server verifies the recipient is still ready and rejects missing/disconnected/self recipients. | Disconnect a recipient, try the stale ID, refresh and reconnect. |
+| Identity field handling | Server derives sender ID and alias from the accepted connection rather than request fields. | Raw integration test attempts forged sender fields. |
+| Load and isolation | Per-peer write serialization prevents frame interleaving across concurrent senders. | Stress test sends 200 messages from two senders to one recipient while an observer is connected. |
+
+The feature is server-relayed, not a direct peer-to-peer socket. The connection alias is not authenticated against a database account, and TCP is not encrypted. See `NutriTrack.Networking/PROTOCOL.md` and `docs/CLIENT_TO_CLIENT.md`.

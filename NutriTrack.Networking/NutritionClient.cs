@@ -123,6 +123,44 @@ public sealed class NutritionClient : IAsyncDisposable
         }
     }
 
+    public Task RequestUsersAsync(CancellationToken cancellationToken = default) =>
+        SendPeerRequestAsync(new NetworkMessage { Kind = MessageKind.RequestUsers }, cancellationToken);
+
+    public Task SendPrivateTextAsync(Guid recipientId, string text, CancellationToken cancellationToken = default) =>
+        SendPeerRequestAsync(new NetworkMessage
+        {
+            Kind = MessageKind.PrivateText, RecipientId = recipientId, Text = NetworkValidation.MessageText(text)
+        }, cancellationToken);
+
+    public Task SendPrivateSummaryAsync(Guid recipientId, NutritionSummary summary, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(summary);
+        summary.Validate();
+        return SendPeerRequestAsync(new NetworkMessage
+        {
+            Kind = MessageKind.PrivateSummary, RecipientId = recipientId, Summary = summary
+        }, cancellationToken);
+    }
+
+    private async Task SendPeerRequestAsync(NetworkMessage message, CancellationToken token)
+    {
+        ClientSession current;
+        lock (sync)
+        {
+            if (session is not { Connected: true } || session.Connection.IsClosed)
+                throw new InvalidOperationException("Connect to the server first.");
+            current = session;
+        }
+        if (message.Kind != MessageKind.RequestUsers &&
+            (message.RecipientId == Guid.Empty || message.RecipientId == current.Id))
+            throw new ArgumentException("Choose another connected user.");
+        await current.Connection.SendAsync(message with
+        {
+            ClientId = current.Id,
+            Summary = message.Summary is null ? null : message.Summary with { DisplayName = current.DisplayName }
+        }, token).ConfigureAwait(false);
+    }
+
     public async Task DisconnectAsync()
     {
         // Cancel a ConnectAsync already in progress before waiting for its lifecycle gate.
@@ -176,7 +214,8 @@ public sealed class NutritionClient : IAsyncDisposable
                     current.Welcome.TrySetResult(true);
                     ConnectionChanged?.Invoke(true);
                 }
-                else if (message.Kind is not (MessageKind.SummaryAccepted or MessageKind.Feedback or MessageKind.Notice or MessageKind.Error))
+                else if (message.Kind is not (MessageKind.SummaryAccepted or MessageKind.Feedback or MessageKind.Notice or MessageKind.Error
+                    or MessageKind.UserList or MessageKind.PrivateText or MessageKind.PrivateSummary or MessageKind.PrivateAccepted))
                 {
                     throw new InvalidDataException("The server sent an unexpected message kind.");
                 }

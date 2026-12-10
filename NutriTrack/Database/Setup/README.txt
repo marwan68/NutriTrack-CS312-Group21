@@ -1,27 +1,37 @@
-CS312 NutriTrack — Database Setup (Point 1)
+NutriTrack — SQL Server database setup
 
-PREREQUISITES
-- A running Microsoft SQL Server instance.
+REQUIREMENTS
+- Windows with SQL Server Express LocalDB, SQL Server Express, or another SQL Server instance.
 - Permission to create the NutriTrackDB database.
-- SQL Server Management Studio (SSMS), or another SQL client able to run SQL Server scripts.
+- SQL Server Management Studio (SSMS) or another SQL Server client.
 
-CREATE / VERIFY THE DATABASE
+CREATE AND VERIFY THE DATABASE
 1. Open 01_DatabaseDesign.sql in SSMS.
-2. Connect to the SQL Server instance that the application will use.
-3. Execute the script. It creates NutriTrackDB if it does not exist, creates any missing tables, constraints and indexes, and inserts missing MealTypes plus one sample user and sample records. It does not drop existing tables or delete existing user data.
-4. Execute 02_VerifyDesign.sql to inspect the database tables, relationships, constraints, indexes and sample rows.
+2. Connect to the SQL Server instance the application will use.
+3. Execute the script. It creates NutriTrackDB when missing, creates missing tables/constraints/indexes, and inserts missing lookup/sample rows. It does not drop existing tables or delete existing user records.
+4. Execute 02_VerifyDesign.sql to inspect the schema and sample records.
+5. Back up any existing database before running setup scripts against important data.
 
 TABLES
 Users, UserGoals, MealTypes, Meals, WeightRecords, and WaterRecords.
-Primary keys, foreign keys, unique constraints and check constraints are defined in 01_DatabaseDesign.sql.
+Primary keys, foreign keys, unique constraints, check constraints, and indexes are defined in 01_DatabaseDesign.sql.
 
-CONNECT THE WINDOWS FORMS APPLICATION
-The ADO.NET integration is included in the project source. The default connection is Server=(localdb)\MSSQLLocalDB;Database=NutriTrackDB;Integrated Security=True;TrustServerCertificate=True. For another SQL Server instance or an existing database, set the NUTRITRACK_CONNECTION_STRING environment variable to your full connection string. Restart Visual Studio after setting a persistent environment variable. Never put a private password in source control. The setup scripts consistently create and use NutriTrackDB. See the root README for PowerShell examples.
+APPLICATION CONNECTION
+The application default is:
+Server=(localdb)\MSSQLLocalDB;Database=NutriTrackDB;Integrated Security=True;TrustServerCertificate=True;Connect Timeout=10;
 
-Open the root NutriTrack.sln (all applications) in Visual Studio 2022, allow NuGet Restore to finish, then select Build > Rebuild Solution. Register a normal test account in the application before testing login. The seeded demo@example.invalid account has no password and is sample data only.
+For SQL Server Express, for example:
+$env:NUTRITRACK_CONNECTION_STRING = 'Server=.\SQLEXPRESS;Database=NutriTrackDB;Integrated Security=True;TrustServerCertificate=True;Connect Timeout=10;'
 
-PRIVATE DEVELOPMENT ROSTER
-The Debug-only Team Access (DEV) feature reads TeamMembers.local.tsv from the application output folder. That private file is deliberately excluded from the public repository. It is not required for ordinary registration/password login. Never commit university IDs, passwords, or real personal data.
+Set NUTRITRACK_CONNECTION_STRING before starting NutriTrack. If using Visual Studio, set a persistent Windows environment variable or launch Visual Studio from the configured PowerShell session. Never commit database passwords or machine-specific connection strings.
+
+SOLUTION
+Open the root NutriTrack.sln in Visual Studio 2022 with .NET 8 desktop development support. It contains all five projects: the Windows Forms client, Windows Forms review server, shared networking library, TCP integration checks, and report tests. Do not open a nested/legacy solution.
+
+TEAM DEVELOPMENT ACCESS
+The Debug-only Team Access flow reads NutriTrack/TeamMembers.local.tsv. The roster is included in this repository at the project owner's request. It is not required for normal registration/password login and is not secure authentication. University IDs in this file are visible to anyone who can access the public repository. Use only the Debug configuration and synthetic test data; use normal accounts for Release demonstrations.
+
+The seeded demo@example.invalid user has no usable password. Register a normal test account to try login.
 
 SAFETY
-The script is designed to be rerunnable for an existing NutriTrackDB: it creates missing objects and avoids inserting duplicate lookup/sample records. Review the target SQL Server and take a backup before running database scripts on any database containing important data.
+The scripts are designed to be rerunnable and avoid dropping existing data. Inspect the target server/database before execution. The review TCP server does not require SQL Server; only the NutriTrack client database features do.

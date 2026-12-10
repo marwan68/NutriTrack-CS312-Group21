@@ -1,28 +1,29 @@
-# Team Access (DEV) — local development only
+# Team Access (DEV) — Debug configuration only
 
-The Debug-only Team Access flow is a convenience for the six project developers. It uses `TeamMembers.local.tsv`, the existing six-member roster retained in this public repository at the project owner's request. This is a development convenience, not secure authentication.
+The Debug-only Team Access flow is a convenience for the six project developers. The roster is stored at `NutriTrack/TeamMembers.local.tsv` and is included in this repository at the project owner's request.
 
-## Local setup
+## Use it
 
-1. Use the roster already included beside the client project file. Do not duplicate university IDs in public issues, README files or screenshots.
-2. Place `TeamMembers.local.tsv` beside `NutriTrack.csproj` before building, so the project copies it to the Debug output directory.
-3. Open `NutriTrack.sln`, select the **Debug** configuration, and rebuild.
-4. Run the app, choose **Team Access (DEV)**, enter the assigned university ID, and press Enter or Continue.
-5. The application creates or reuses a dedicated development account and its default `UserGoals` row in one SQL transaction. Each roster slot maps to a separate development account.
+1. Open the root `NutriTrack.sln` in Visual Studio 2022 with .NET 8 desktop development support.
+2. Select **Debug** and rebuild the solution. The client project copies `TeamMembers.local.tsv` beside the Debug executable.
+3. Create the `NutriTrackDB` database using `Database/Setup/01_DatabaseDesign.sql`.
+4. Run the application, choose **Team Access (DEV)**, enter the assigned university ID, and continue.
+5. The application creates or reuses a separate development account and its default `UserGoals` row in a SQL transaction.
+
+Each roster entry maps to its own development account. Regular email/password login remains available.
 
 ## Important security notes
 
-- The existing roster is tracked by explicit owner decision. Ignore rules prevent new untracked copies from being added automatically; they do not hide the tracked file. Treat the IDs as public and use synthetic test data.
-- University IDs are not passwords. Anyone who obtains a roster ID and can access the configured Debug environment may use that development account.
-- The development login grants no administrator privileges and must not be used for public or production deployment.
-- Release builds exclude the passwordless development implementation. Use ordinary registered accounts and password login for instructor/public demonstrations.
-- Do not put real or sensitive personal data in development accounts.
-- Each developer must configure the `NUTRITRACK_CONNECTION_STRING` environment variable if not using the default LocalDB instance and have the `NutriTrackDB` schema created before using database-backed features.
+- The roster contains university IDs and is tracked in this public repository by explicit owner decision. Anyone who can access the repository can read those IDs. Do not add more personal information or duplicate IDs in screenshots/issues.
+- University IDs are not passwords. The Debug flow is a convenience for local classroom testing, not authentication suitable for production.
+- Release builds exclude the passwordless development implementation. Use ordinary registered accounts for instructor/public demonstrations.
+- Do not put real health data or other sensitive personal data in development accounts.
+- The application defaults to SQL Server LocalDB. Set `NUTRITRACK_CONNECTION_STRING` for another SQL Server instance; see the root README.
 
 ## Suggested checks
 
-- Each valid roster ID welcomes the corresponding developer and opens that developer's separate test account.
+- Each valid roster ID opens the corresponding separate development account.
 - An unknown ID is rejected without changing account records.
-- Ordinary email/password login continues to work and incorrect passwords are rejected.
-- Test meals, weights and water records persist after navigating away and signing in again to the same development account.
-- The Release build does not expose Team Access (DEV).
+- Ordinary email/password login continues to work; incorrect passwords are rejected.
+- Test meals, weight and water records persist after navigating away and signing in again.
+- Release does not expose Team Access (DEV).

@@ -33,6 +33,11 @@ public sealed record NutritionSummary(
 
 public sealed record ClientInfo(Guid Id, string DisplayName, string RemoteEndpoint, DateTimeOffset ConnectedAt);
 
+public sealed record ShareRecipient(Guid Id, string DisplayName)
+{
+    public override string ToString() => $"{DisplayName} ({Id.ToString("N")[..8]})";
+}
+
 public sealed record ReceivedNutritionSummary(Guid ClientId, NutritionSummary Summary, DateTimeOffset ReceivedAt);
 
 public enum MessageKind
@@ -43,7 +48,12 @@ public enum MessageKind
     SummaryAccepted,
     Feedback,
     Notice,
-    Error
+    Error,
+    RequestUsers,
+    UserList,
+    PrivateText,
+    PrivateSummary,
+    PrivateAccepted
 }
 
 /// <summary>One application message. TCP framing is handled separately by MessageFraming.</summary>
@@ -53,6 +63,9 @@ public sealed record NetworkMessage
     public MessageKind Kind { get; init; }
     public Guid RequestId { get; init; } = Guid.NewGuid();
     public Guid ClientId { get; init; }
+    public Guid RecipientId { get; init; }
+    public string SenderName { get; init; } = string.Empty;
+    public ShareRecipient[]? Users { get; init; }
     public string Text { get; init; } = string.Empty;
     public NutritionSummary? Summary { get; init; }
     public DateTimeOffset SentAt { get; init; } = DateTimeOffset.UtcNow;

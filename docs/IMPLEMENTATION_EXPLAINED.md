@@ -67,3 +67,14 @@ The original database remains authoritative. The network receives the reviewed t
 ## What has actually been verified?
 
 See `VALIDATION_RESULTS.md` and the saved test logs. The Linux environment can compile Windows targets and execute the portable networking/CSV/XLSX tests. It cannot demonstrate actual Windows Forms interaction, a local SQL Server configuration, or Windows GDI rendering. Windows-only graphics checks are explicitly skipped on Linux and are ready to run on Windows. Do not present an unchecked manual checklist as completed evidence.
+
+
+## How does targeted client-to-client sharing work?
+
+Both clients connect to the same `NutritionServer`; there is no direct socket between the two clients. After the handshake, a client sends `RequestUsers`. The server snapshots its ready-connection registry and replies with `UserList`, excluding the requester. The UI lets the sender select a recipient by connection GUID.
+
+A text request uses `PrivateText`; a saved report uses `PrivateSummary`. The server checks that the recipient is still active, validates the text or summary, and constructs a new outgoing message. It does not trust the request's `ClientId` or `SenderName`: those fields are set from the accepted sender connection. The server writes the frame only to the selected recipient's `PeerConnection`, then sends `PrivateAccepted` to the sender. That acknowledgement means the server completed its socket write, not that the recipient read the message.
+
+The receiver checks that the message's `RecipientId` matches its own active connection ID before displaying it. Connection IDs are temporary and change after reconnecting, so a stale recipient selection is rejected and the client should refresh the list.
+
+This is targeted routing, not secure private chat. The handshake alias is not authenticated against the SQL Server user account, and the TCP stream is not encrypted. There is no offline queue, persistent chat history, or read receipt. Use synthetic data and loopback for the course demonstration.
