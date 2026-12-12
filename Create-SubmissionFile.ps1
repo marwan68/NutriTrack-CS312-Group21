@@ -15,11 +15,11 @@ if (-not [Uri]::TryCreate($RepositoryUrl.Trim(), [UriKind]::Absolute, [ref]$repo
     throw 'Enter the real HTTPS GitHub repository URL, for example https://github.com/group/repository.'
 }
 
-$submissionPath = Join-Path $PSScriptRoot "CS312_Group21_${StudentId}_Multithreading_Network.txt"
+$submissionPath = Join-Path $PSScriptRoot "CS312_Group21_${StudentId}_FinalProject.txt"
 if (Test-Path -LiteralPath $submissionPath) {
     throw "That submission file already exists. Review it before replacing it: $submissionPath"
 }
 [IO.File]::WriteAllText($submissionPath, $repositoryUri.AbsoluteUri.TrimEnd('/') + [Environment]::NewLine,
     [Text.UTF8Encoding]::new($false))
 Write-Host "Created $submissionPath"
-Write-Host 'Check that the repository contains the complete project, then upload this text file individually to E-learning.'
+Write-Host 'Check that the repository contains the complete project, then upload only this text file individually to Smart Learning.'

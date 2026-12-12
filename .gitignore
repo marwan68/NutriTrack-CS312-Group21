@@ -11,6 +11,7 @@ TestResults/
 .env
 *.local.json
 CS312_Group21_*_Multithreading_Network.txt
+CS312_Group21_*_FinalProject.txt
 
 # Locally generated reports
 exports/

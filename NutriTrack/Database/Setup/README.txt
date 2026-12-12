@@ -29,7 +29,7 @@ SOLUTION
 Open the root NutriTrack.sln in Visual Studio 2022 with .NET 8 desktop development support. It contains all five projects: the Windows Forms client, Windows Forms review server, shared networking library, TCP integration checks, and report tests. Do not open a nested/legacy solution.
 
 TEAM DEVELOPMENT ACCESS
-The Debug-only Team Access flow reads NutriTrack/TeamMembers.local.tsv. The roster is included in this repository at the project owner's request. It is not required for normal registration/password login and is not secure authentication. University IDs in this file are visible to anyone who can access the public repository. Use only the Debug configuration and synthetic test data; use normal accounts for Release demonstrations.
+The Debug-only Team Access flow reads NutriTrack/TeamMembers.local.tsv. The optional private local roster is excluded from this public repository. It is not required for normal registration/password login and is not secure authentication. Use only the Debug configuration and synthetic test data; use normal accounts for Release demonstrations.
 
 The seeded demo@example.invalid user has no usable password. Register a normal test account to try login.
 

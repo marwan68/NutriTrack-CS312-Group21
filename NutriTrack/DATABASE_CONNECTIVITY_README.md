@@ -76,4 +76,4 @@ Run `Database/ReadingRetrievingData_Demo.sql` in SSMS to inspect the same types 
 
 ## Team Access (DEV)
 
-Debug builds support the six configured team university IDs through a dedicated development login dialog. Each member receives a separate test account and default goals automatically. Regular login still requires its password. No admin permissions are granted. Release builds exclude the passwordless implementation. The Debug roster is included in this public repository at the owner's request; treat its university IDs as public and use synthetic development data. See `TEAM_DEVELOPMENT_LOGIN.md`.
+Debug builds support the six configured team university IDs through a dedicated development login dialog. Each member receives a separate test account and default goals automatically. Regular login still requires its password. No admin permissions are granted. Release builds exclude the passwordless implementation. The optional Debug roster is a private local file excluded from the public repository; use synthetic development data and ordinary registered accounts for demonstrations. See `TEAM_DEVELOPMENT_LOGIN.md`.

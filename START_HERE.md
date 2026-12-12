@@ -56,7 +56,8 @@ The networking suite uses real loopback sockets and does not need SQL Server. Th
 
 - Confirm the complete repository is visible to the instructor.
 - Run the Windows/SQL manual checklist.
-- Create the required repository-link file locally with `Create-SubmissionFile.ps1`, then upload it separately to the course platform. Its student-ID-bearing filename is intentionally ignored by Git.
+- Save All in Visual Studio and confirm the latest complete solution is pushed to GitHub.
+- Create `CS312_Group21_StudentID_FinalProject.txt` locally with `Create-SubmissionFile.ps1`. Upload only that text file individually to Smart Learning by Sunday, December 13, 2026, 10:00 PM (Egypt time). All team members use the same repository URL. The generated filename is ignored by Git.
 - Do not upload `bin`, `obj`, IDE caches, database passwords or real health records.
 
 The optional Debug-only Team Access feature requires a private local `NutriTrack/TeamMembers.local.tsv` file. The roster is not included in this public repository. Normal registration and password login work without it.

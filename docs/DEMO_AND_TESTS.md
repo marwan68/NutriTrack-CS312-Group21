@@ -91,4 +91,4 @@ dotnet run --project NutriTrack.Report.Tests/NutriTrack.Report.Tests.csproj -c R
 
 The TCP module is a teaching implementation without TLS or authenticated peers. The server display name is an alias supplied by the client; it is not verified against the SQL login. Targeted messages are routed to one active connection but are not encrypted. Do not use real health data or expose the listener to untrusted networks.
 
-The Debug Team Access roster is included in the public repository at the owner's request and contains university IDs. Use normal registered accounts for Release/public demonstrations.
+Debug Team Access requires a private local roster that is intentionally excluded from the public repository. Use normal registered accounts for Release/public demonstrations.
